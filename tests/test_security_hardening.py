@@ -1,12 +1,14 @@
 import tempfile
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from apps.documents.models import Document
-from apps.documents.storage import LocalPrivateStorage, PrivateStorageError
+from apps.documents.storage import LocalPrivateStorage, PrivateStorageError, S3PrivateStorage
 from apps.sharing.models import DocumentPermission
 
 User = get_user_model()
@@ -60,3 +62,48 @@ class SecurityHardeningTests(TestCase):
             # Recipient is immediately blocked with 404 on every endpoint
             for route in ["documents:detail", "documents:viewer", "documents:stream_view", "documents:download"]:
                 self.assertEqual(rec_client.get(reverse(route, args=[doc.id])).status_code, 404)
+
+    @override_settings(
+        STORAGE_BACKEND="s3",
+        AWS_STORAGE_BUCKET_NAME="trustvault-private-bucket",
+        AWS_S3_REGION_NAME="us-east-1",
+    )
+    def test_s3_private_storage_enforces_private_acl_and_streams_without_public_urls(self):
+        mock_client = MagicMock()
+        mock_client.get_object.return_value = {"Body": BytesIO(b"private-s3-bytes")}
+        with patch("boto3.client", return_value=mock_client):
+            s3 = S3PrivateStorage()
+            s3.save("vault/abc/xyz.bin", BytesIO(b"private-s3-bytes"))
+            mock_client.upload_fileobj.assert_called_once()
+            _, kwargs = mock_client.upload_fileobj.call_args
+            self.assertEqual(kwargs["ExtraArgs"]["ACL"], "private")
+
+            body = s3.open_stream("vault/abc/xyz.bin")
+            self.assertEqual(body.read(), b"private-s3-bytes")
+            mock_client.generate_presigned_url.assert_not_called()
+
+    def test_png_and_csv_upload_and_viewer_rendering(self):
+        with override_settings(PRIVATE_STORAGE_ROOT=Path(self.temp_dir.name)):
+            self.client.force_login(self.owner)
+            png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+            csv_bytes = b"name,role\nalice,owner\n"
+
+            self.client.post(
+                reverse("documents:upload"),
+                {"file": SimpleUploadedFile("diagram.png", png_bytes, content_type="image/png")},
+            )
+            self.client.post(
+                reverse("documents:upload"),
+                {"file": SimpleUploadedFile("users.csv", csv_bytes, content_type="text/csv")},
+            )
+
+            png_doc = Document.objects.get(original_filename="diagram.png")
+            csv_doc = Document.objects.get(original_filename="users.csv")
+
+            png_viewer = self.client.get(reverse("documents:viewer", args=[png_doc.id]))
+            self.assertEqual(png_viewer.status_code, 200)
+            self.assertContains(png_viewer, reverse("documents:stream_view", args=[png_doc.id]))
+
+            csv_viewer = self.client.get(reverse("documents:viewer", args=[csv_doc.id]))
+            self.assertEqual(csv_viewer.status_code, 200)
+            self.assertContains(csv_viewer, "alice,owner")
