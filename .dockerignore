@@ -1,0 +1,13 @@
+.venv/
+.git/
+.env
+.env.*
+!.env.example
+private_storage/
+staticfiles/
+__pycache__/
+*.py[cod]
+*.log
+db.sqlite3
+.vscode/
+.idea/

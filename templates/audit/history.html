@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Audit History &mdash; TrustVault{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Audit History</h1>
+        <p class="text-muted small mb-0">Append-only, hash-chained record of security-relevant activity.</p>
+    </div>
+    <div>
+        {% if chain_status.valid %}
+            <span class="badge text-bg-success px-3 py-2">
+                <i class="bi bi-shield-check me-1"></i>
+                Hash Chain Verified ({{ chain_status.total_events }} events)
+            </span>
+        {% else %}
+            <span class="badge text-bg-danger px-3 py-2">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Integrity Failure: {{ chain_status.reason }}
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-body py-2 px-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label for="actionFilter" class="col-form-label small fw-semibold">Filter by Action:</label>
+            </div>
+            <div class="col-auto">
+                <select name="action" id="actionFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Actions</option>
+                    {% for act in available_actions %}
+                        <option value="{{ act }}" {% if action_filter == act %}selected{% endif %}>{{ act }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if action_filter %}
+                <div class="col-auto">
+                    <a href="{% url 'audit:history' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Timestamp (UTC)</th>
+                            <th>Actor</th>
+                            <th>Action</th>
+                            <th>Target Document</th>
+                            <th>Details</th>
+                            <th>Event Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in page_obj %}
+                            <tr>
+                                <td class="text-muted font-monospace">{{ entry.id }}</td>
+                                <td class="text-nowrap">{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                <td class="fw-medium">{{ entry.actor_username|default:"anonymous" }}</td>
+                                <td>
+                                    <span class="badge {% if entry.action == 'ACCESS_DENIED' or entry.action == 'USER_LOGIN_FAILED' %}text-bg-danger{% elif entry.action == 'DOCUMENT_REVOKE' or entry.action == 'DOCUMENT_DELETE' %}text-bg-warning{% else %}text-bg-light border text-dark{% endif %}">
+                                        {{ entry.action }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if entry.document %}
+                                        {{ entry.document.original_filename }}
+                                        <div class="text-muted font-monospace" style="font-size: 0.72rem;">{{ entry.document_uuid }}</div>
+                                    {% elif entry.document_uuid %}
+                                        <span class="font-monospace text-muted">{{ entry.document_uuid }}</span>
+                                    {% else %}
+                                        <span class="text-muted">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted">
+                                    {% if entry.metadata %}
+                                        <code class="small">{{ entry.metadata }}</code>
+                                    {% else %}
+                                        &mdash;
+                                    {% endif %}
+                                </td>
+                                <td class="font-monospace text-muted" title="{{ entry.event_hash }}">
+                                    {{ entry.event_hash|slice:":12" }}&hellip;
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted small">
+                No audit events recorded for your account yet.
+            </div>
+        {% endif %}
+    </div>
+    {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <nav aria-label="Audit pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}">Previous</a></li>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

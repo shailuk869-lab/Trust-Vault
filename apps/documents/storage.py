@@ -1,0 +1,101 @@
+"""
+Private storage abstraction for TrustVault (Section 7 & Section 11).
+
+- Local development: writes under PRIVATE_STORAGE_ROOT (outside STATIC_ROOT).
+- Production: writes to a private S3-compatible bucket via boto3.
+Neither backend exposes public URLs or long-lived presigned URLs.
+"""
+
+from pathlib import Path
+import uuid
+from django.conf import settings
+
+
+class PrivateStorageError(Exception):
+    """Raised when private storage operations fail safely."""
+
+
+def generate_opaque_storage_key() -> str:
+    """Generate a collision-free, unguessable storage key without filename metadata."""
+    part1 = uuid.uuid4().hex[:8]
+    part2 = uuid.uuid4().hex
+    return f"vault/{part1}/{part2}.bin"
+
+
+class LocalPrivateStorage:
+    """Private filesystem storage outside static/ and media/ roots."""
+
+    def __init__(self, root: Path | None = None):
+        self.root = Path(root or settings.PRIVATE_STORAGE_ROOT).resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def _resolve_safe_path(self, storage_key: str) -> Path:
+        if not storage_key or ".." in storage_key or storage_key.startswith(("/", "\\")):
+            raise PrivateStorageError("Invalid storage key.")
+        target = (self.root / storage_key).resolve()
+        if not target.is_relative_to(self.root):
+            raise PrivateStorageError("Path traversal blocked.")
+        return target
+
+    def save(self, storage_key: str, file_obj) -> None:
+        target = self._resolve_safe_path(storage_key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        file_obj.seek(0)
+        with open(target, "wb") as dest:
+            for chunk in file_obj.chunks() if hasattr(file_obj, "chunks") else iter(lambda: file_obj.read(65536), b""):
+                dest.write(chunk)
+
+    def open_stream(self, storage_key: str):
+        target = self._resolve_safe_path(storage_key)
+        if not target.exists() or not target.is_file():
+            raise PrivateStorageError("Stored object not found.")
+        return open(target, "rb")
+
+    def delete(self, storage_key: str) -> None:
+        target = self._resolve_safe_path(storage_key)
+        if target.exists() and target.is_file():
+            target.unlink()
+
+
+class S3PrivateStorage:
+    """Private S3-compatible object storage streamed through Django backend."""
+
+    def __init__(self):
+        import boto3
+
+        self.bucket = settings.AWS_STORAGE_BUCKET_NAME
+        if not self.bucket:
+            raise PrivateStorageError("AWS_STORAGE_BUCKET_NAME is not configured.")
+        client_kwargs = {}
+        if getattr(settings, "AWS_S3_REGION_NAME", ""):
+            client_kwargs["region_name"] = settings.AWS_S3_REGION_NAME
+        if getattr(settings, "AWS_S3_ENDPOINT_URL", ""):
+            client_kwargs["endpoint_url"] = settings.AWS_S3_ENDPOINT_URL
+        if getattr(settings, "AWS_ACCESS_KEY_ID", "") and getattr(settings, "AWS_SECRET_ACCESS_KEY", ""):
+            client_kwargs["aws_access_key_id"] = settings.AWS_ACCESS_KEY_ID
+            client_kwargs["aws_secret_access_key"] = settings.AWS_SECRET_ACCESS_KEY
+        self.client = boto3.client("s3", **client_kwargs)
+
+    def save(self, storage_key: str, file_obj) -> None:
+        file_obj.seek(0)
+        self.client.upload_fileobj(
+            file_obj,
+            self.bucket,
+            storage_key,
+            ExtraArgs={"ACL": "private", "ContentType": "application/octet-stream"},
+        )
+
+    def open_stream(self, storage_key: str):
+        response = self.client.get_object(Bucket=self.bucket, Key=storage_key)
+        return response["Body"]
+
+    def delete(self, storage_key: str) -> None:
+        self.client.delete_object(Bucket=self.bucket, Key=storage_key)
+
+
+def get_private_storage():
+    """Return the configured private storage backend."""
+    backend = getattr(settings, "STORAGE_BACKEND", "local").lower()
+    if backend == "s3":
+        return S3PrivateStorage()
+    return LocalPrivateStorage()

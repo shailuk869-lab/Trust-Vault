@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Manage Permissions &mdash; TrustVault{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Manage Permissions</h1>
+        <p class="text-muted small mb-0">Select any document you own to grant, modify, or immediately revoke recipient access.</p>
+    </div>
+    <a href="{% url 'documents:my_documents' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-folder2 me-1"></i> My Documents
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Document</th>
+                            <th>Active Recipients</th>
+                            <th class="text-end">Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in page_obj %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ doc.original_filename }}</div>
+                                    <div class="small text-muted">{{ doc.size_bytes|filesizeformat }} &bull; Uploaded {{ doc.created_at|date:"M d, Y" }}</div>
+                                </td>
+                                <td>
+                                    {% with perms=doc.permissions.all %}
+                                        {% if perms %}
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for p in perms %}
+                                                    <span class="badge {% if p.permission == 'DOWNLOAD' %}badge-permission-download{% else %}badge-permission-view{% endif %}">
+                                                        {{ p.user.username }} ({{ p.permission }})
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">Private (No recipients)</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'sharing:manage_document' doc.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-people me-1"></i> Manage Access
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 px-3">
+                <p class="text-muted mb-3">You haven't uploaded any documents yet.</p>
+                <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm">Upload Document</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

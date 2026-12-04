@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Upload Document &mdash; TrustVault{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-shield-lock text-primary fs-4"></i>
+                    <h1 class="h4 fw-bold mb-0">Upload Confidential Document</h1>
+                </div>
+                <p class="text-muted small mb-4">
+                    Files are validated by content signature, assigned an opaque storage key, and stored privately outside public web paths.
+                </p>
+
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <div id="dropZone" class="border border-2 border-dashed rounded-3 p-4 text-center bg-light mb-3">
+                        <i class="bi bi-cloud-arrow-up display-5 text-primary d-block mb-2"></i>
+                        <p class="fw-medium mb-1">Drag and drop a file here, or choose from your device</p>
+                        <p class="small text-muted mb-3">{{ form.file.help_text }}</p>
+                        {{ form.file }}
+                        <div id="selectedFileName" class="small text-primary fw-semibold mt-2"></div>
+                    </div>
+
+                    {% if form.file.errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for err in form.file.errors %}{{ err }}{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'documents:my_documents' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-lock-fill me-1"></i> Encrypt &amp; Store Privately
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("id_file");
+    const label = document.getElementById("selectedFileName");
+    if (!dropZone || !fileInput) return;
+
+    fileInput.addEventListener("change", () => {
+        if (fileInput.files.length > 0) {
+            label.textContent = "Selected: " + fileInput.files[0].name;
+        }
+    });
+
+    ["dragenter", "dragover"].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.classList.add("border-primary", "bg-white");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(evt => {
+        dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("border-primary", "bg-white");
+        });
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+        if (e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            label.textContent = "Selected: " + e.dataTransfer.files[0].name;
+        }
+    });
+});
+</script>
+{% endblock %}

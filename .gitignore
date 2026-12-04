@@ -1,0 +1,31 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Private Uploaded Documents (NEVER commit user files)
+private_storage/
+
+# Static & Media build outputs
+staticfiles/
+media/
+
+# Local databases / logs
+db.sqlite3
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

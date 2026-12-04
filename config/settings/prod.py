@@ -1,0 +1,43 @@
+"""
+Production settings for TrustVault (Cloud deployment).
+Enforces HTTPS, secure cookies, strict secret validation, and private S3 storage.
+"""
+
+from .base import *  # noqa: F401, F403
+import os
+
+DEBUG = False
+
+if not SECRET_KEY or SECRET_KEY.startswith("replace-with"):
+    raise RuntimeError("A strong DJANGO_SECRET_KEY must be set in production.")
+
+if not ALLOWED_HOSTS:
+    raise RuntimeError("DJANGO_ALLOWED_HOSTS must be configured in production.")
+
+# Enforce HTTPS & secure cookies in production (FR-13, Section 10).
+# Uses PROD_* overrides so local .env dev flags never weaken production security.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env_bool("PROD_SECURE_SSL_REDIRECT", True)
+SESSION_COOKIE_SECURE = env_bool("PROD_SESSION_COOKIE_SECURE", True)
+CSRF_COOKIE_SECURE = env_bool("PROD_CSRF_COOKIE_SECURE", True)
+SECURE_HSTS_SECONDS = 31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# SAMEORIGIN is required so the in-app PDF viewer iframe can render same-origin streams.
+X_FRAME_OPTIONS = "SAMEORIGIN"
+SILENCED_SYSTEM_CHECKS = ["security.W019"]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
+]
+
+# Private S3-compatible object storage settings (used by storage backend in apps/documents)
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
+AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME", "")
+AWS_S3_REGION_NAME = os.getenv("AWS_S3_REGION_NAME", "")
+AWS_S3_ENDPOINT_URL = os.getenv("AWS_S3_ENDPOINT_URL", "")

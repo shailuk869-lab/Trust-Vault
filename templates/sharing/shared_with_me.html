@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Shared With Me &mdash; TrustVault{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Shared With Me</h1>
+        <p class="text-muted small mb-0">Documents shared with your account. Access depends on your live permission.</p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        {% if page_obj.object_list %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Document</th>
+                            <th>Owner</th>
+                            <th>Permission</th>
+                            <th>Shared On</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for share in page_obj %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'documents:detail' share.document.id %}" class="fw-semibold text-decoration-none">
+                                        <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                                        {{ share.document.original_filename }}
+                                    </a>
+                                    <div class="small text-muted">{{ share.document.content_type }} &bull; {{ share.document.size_bytes|filesizeformat }}</div>
+                                </td>
+                                <td class="small">{{ share.document.owner.username }}</td>
+                                <td>
+                                    {% if share.permission == 'DOWNLOAD' %}
+                                        <span class="badge badge-permission-download">VIEW &amp; DOWNLOAD</span>
+                                    {% else %}
+                                        <span class="badge badge-permission-view">VIEW ONLY</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ share.created_at|date:"M d, Y H:i" }}</td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'documents:viewer' share.document.id %}" class="btn btn-outline-primary">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </a>
+                                        {% if share.permission == 'DOWNLOAD' %}
+                                            <a href="{% url 'documents:download' share.document.id %}" class="btn btn-outline-success">
+                                                <i class="bi bi-download"></i>
+                                            </a>
+                                        {% endif %}
+                                        <a href="{% url 'documents:detail' share.document.id %}" class="btn btn-outline-secondary">
+                                            <i class="bi bi-info-circle"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 px-3">
+                <div class="display-6 text-muted mb-2"><i class="bi bi-inbox"></i></div>
+                <h2 class="h5 fw-semibold">No shared documents</h2>
+                <p class="text-muted small mb-0">Documents shared with you by other users will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+    {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <nav aria-label="Shared pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

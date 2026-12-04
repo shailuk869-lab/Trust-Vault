@@ -1,0 +1,18 @@
+/* TrustVault custom styles layered on Bootstrap 5 */
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.card {
+    border-radius: 0.75rem;
+}
+
+.badge-permission-view {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-permission-download {
+    background-color: #dcfce7;
+    color: #15803d;
+}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ document.original_filename }} &mdash; TrustVault{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item">
+                    {% if is_owner %}
+                        <a href="{% url 'documents:my_documents' %}">My Documents</a>
+                    {% else %}
+                        <a href="{% url 'sharing:shared_with_me' %}">Shared With Me</a>
+                    {% endif %}
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">{{ document.original_filename }}</li>
+            </ol>
+        </nav>
+        <h1 class="h3 fw-bold mb-0">{{ document.original_filename }}</h1>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'documents:viewer' document.id %}" class="btn btn-primary">
+            <i class="bi bi-eye me-1"></i> Open Viewer
+        </a>
+        {% if can_download %}
+            <a href="{% url 'documents:download' document.id %}" class="btn btn-success">
+                <i class="bi bi-download me-1"></i> Download
+            </a>
+        {% endif %}
+        {% if is_owner %}
+            <a href="{% url 'sharing:manage_document' document.id %}" class="btn btn-outline-primary">
+                <i class="bi bi-people me-1"></i> Share &amp; Permissions
+            </a>
+            <form method="post" action="{% url 'documents:delete' document.id %}" onsubmit="return confirm('Permanently delete this document?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Document Metadata</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted">Document ID</dt>
+                    <dd class="col-sm-8 font-monospace">{{ document.id }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Owner</dt>
+                    <dd class="col-sm-8">{{ document.owner.username }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Content Type</dt>
+                    <dd class="col-sm-8">{{ document.content_type }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Size</dt>
+                    <dd class="col-sm-8">{{ document.size_bytes|filesizeformat }} ({{ document.size_bytes }} bytes)</dd>
+
+                    <dt class="col-sm-4 text-muted">SHA-256 Checksum</dt>
+                    <dd class="col-sm-8 font-monospace text-break">{{ document.checksum }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Your Effective Role</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge {% if effective_role == 'OWNER' %}text-bg-primary{% elif effective_role == 'DOWNLOAD' %}badge-permission-download{% else %}badge-permission-view{% endif %}">
+                            {{ effective_role }}
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Uploaded At</dt>
+                    <dd class="col-sm-8">{{ document.created_at|date:"M d, Y H:i:s" }} UTC</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-semibold">Security Status</div>
+            <div class="card-body small text-muted">
+                <ul class="list-unstyled mb-0 d-grid gap-2">
+                    <li><i class="bi bi-check-circle-fill text-success me-1"></i> Stored privately with opaque storage key (not exposed).</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-1"></i> Every access request is verified on the server.</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-1"></i> Revocation takes effect immediately on the next request.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
