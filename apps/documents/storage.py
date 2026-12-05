@@ -77,20 +77,39 @@ class S3PrivateStorage:
         self.client = boto3.client("s3", **client_kwargs)
 
     def save(self, storage_key: str, file_obj) -> None:
+        from botocore.exceptions import BotoCoreError, ClientError
+
         file_obj.seek(0)
-        self.client.upload_fileobj(
-            file_obj,
-            self.bucket,
-            storage_key,
-            ExtraArgs={"ACL": "private", "ContentType": "application/octet-stream"},
-        )
+        extra_args = {"ContentType": "application/octet-stream"}
+        object_acl = getattr(settings, "AWS_S3_OBJECT_ACL", "")
+        if object_acl:
+            extra_args["ACL"] = object_acl
+        try:
+            self.client.upload_fileobj(
+                file_obj,
+                self.bucket,
+                storage_key,
+                ExtraArgs=extra_args,
+            )
+        except (BotoCoreError, ClientError) as exc:
+            raise PrivateStorageError("Failed to upload object to private storage.") from exc
 
     def open_stream(self, storage_key: str):
-        response = self.client.get_object(Bucket=self.bucket, Key=storage_key)
-        return response["Body"]
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            response = self.client.get_object(Bucket=self.bucket, Key=storage_key)
+            return response["Body"]
+        except (BotoCoreError, ClientError) as exc:
+            raise PrivateStorageError("Stored object unavailable.") from exc
 
     def delete(self, storage_key: str) -> None:
-        self.client.delete_object(Bucket=self.bucket, Key=storage_key)
+        from botocore.exceptions import BotoCoreError, ClientError
+
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=storage_key)
+        except (BotoCoreError, ClientError) as exc:
+            raise PrivateStorageError("Failed to delete object from private storage.") from exc
 
 
 def get_private_storage():

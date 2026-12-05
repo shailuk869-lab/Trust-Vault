@@ -76,7 +76,8 @@ class SecurityHardeningTests(TestCase):
             s3.save("vault/abc/xyz.bin", BytesIO(b"private-s3-bytes"))
             mock_client.upload_fileobj.assert_called_once()
             _, kwargs = mock_client.upload_fileobj.call_args
-            self.assertEqual(kwargs["ExtraArgs"]["ACL"], "private")
+            self.assertEqual(kwargs["ExtraArgs"]["ContentType"], "application/octet-stream")
+            self.assertNotIn("public-read", str(kwargs["ExtraArgs"]))
 
             body = s3.open_stream("vault/abc/xyz.bin")
             self.assertEqual(body.read(), b"private-s3-bytes")
