@@ -108,3 +108,15 @@ class SecurityHardeningTests(TestCase):
             csv_viewer = self.client.get(reverse("documents:viewer", args=[csv_doc.id]))
             self.assertEqual(csv_viewer.status_code, 200)
             self.assertContains(csv_viewer, "alice,owner")
+
+    @override_settings(
+        SECURE_SSL_REDIRECT=True,
+        SECURE_REDIRECT_EXEMPT=[r"^health/$"],
+    )
+    def test_health_endpoint_exempt_from_ssl_redirect_for_paas_probes(self):
+        health_resp = self.client.get(reverse("core:health"))
+        self.assertEqual(health_resp.status_code, 200)
+
+        root_resp = self.client.get(reverse("core:dashboard"))
+        self.assertEqual(root_resp.status_code, 301)
+        self.assertTrue(root_resp["Location"].startswith("https://"))

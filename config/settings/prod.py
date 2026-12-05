@@ -22,6 +22,7 @@ if not ALLOWED_HOSTS:
 # Uses PROD_* overrides so local .env dev flags never weaken production security.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = env_bool("PROD_SECURE_SSL_REDIRECT", True)
+SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SESSION_COOKIE_SECURE = env_bool("PROD_SESSION_COOKIE_SECURE", True)
 CSRF_COOKIE_SECURE = env_bool("PROD_CSRF_COOKIE_SECURE", True)
 SECURE_HSTS_SECONDS = 31536000
