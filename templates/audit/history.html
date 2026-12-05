@@ -49,7 +49,7 @@
         {% if page_obj.object_list %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 small">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>#</th>
                             <th>Timestamp (UTC)</th>
@@ -67,7 +67,7 @@
                                 <td class="text-nowrap">{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
                                 <td class="fw-medium">{{ entry.actor_username|default:"anonymous" }}</td>
                                 <td>
-                                    <span class="badge {% if entry.action == 'ACCESS_DENIED' or entry.action == 'USER_LOGIN_FAILED' %}text-bg-danger{% elif entry.action == 'DOCUMENT_REVOKE' or entry.action == 'DOCUMENT_DELETE' %}text-bg-warning{% else %}text-bg-light border text-dark{% endif %}">
+                                    <span class="badge {% if entry.action == 'ACCESS_DENIED' or entry.action == 'USER_LOGIN_FAILED' %}text-bg-danger{% elif entry.action == 'DOCUMENT_REVOKE' or entry.action == 'DOCUMENT_DELETE' %}text-bg-warning{% else %}tv-badge-neutral{% endif %}">
                                         {{ entry.action }}
                                     </span>
                                 </td>
@@ -103,7 +103,7 @@
         {% endif %}
     </div>
     {% if page_obj.has_other_pages %}
-        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <div class="card-footer d-flex justify-content-between align-items-center">
             <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             <nav aria-label="Audit pagination">
                 <ul class="pagination pagination-sm mb-0">

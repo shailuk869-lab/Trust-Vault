@@ -44,11 +44,11 @@
                 <iframe src="{% url 'documents:stream_view' document.id %}#toolbar=0" title="{{ document.original_filename }}" class="border rounded"></iframe>
             </div>
         {% elif preview_kind == "image" %}
-            <div class="text-center bg-light p-3 rounded">
+            <div class="text-center tv-surface-subtle p-3 rounded border">
                 <img src="{% url 'documents:stream_view' document.id %}" alt="{{ document.original_filename }}" class="img-fluid rounded shadow-sm" style="max-height: 75vh;">
             </div>
         {% elif preview_kind == "text" %}
-            <pre class="bg-light p-3 rounded border mb-0 small" style="max-height: 70vh; overflow: auto; white-space: pre-wrap;">{{ text_preview }}</pre>
+            <pre class="tv-surface-subtle p-3 rounded border mb-0 small" style="max-height: 70vh; overflow: auto; white-space: pre-wrap;">{{ text_preview }}</pre>
         {% else %}
             <div class="text-center py-5 text-muted">
                 <p class="mb-2">Inline preview is supported for PDF, PNG, JPG/JPEG, TXT, and CSV files.</p>

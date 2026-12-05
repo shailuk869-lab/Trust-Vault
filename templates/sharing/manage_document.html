@@ -20,7 +20,7 @@
 <div class="row g-4">
     <div class="col-lg-5">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white fw-semibold">
+            <div class="card-header fw-semibold">
                 <i class="bi bi-person-plus me-1 text-primary"></i> Grant Access to Registered User
             </div>
             <div class="card-body">
@@ -55,15 +55,15 @@
 
     <div class="col-lg-7">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-people me-1 text-primary"></i> Active Recipients</span>
-                <span class="badge text-bg-light border">{{ shares|length }} granted</span>
+                <span class="badge tv-badge-neutral">{{ shares|length }} granted</span>
             </div>
             <div class="card-body p-0">
                 {% if shares %}
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
+                            <thead>
                                 <tr>
                                     <th>Recipient</th>
                                     <th>Permission</th>

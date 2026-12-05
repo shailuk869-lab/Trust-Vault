@@ -1,59 +1,85 @@
 /* ==========================================================================
-   TrustVault Design System (Layered on Bootstrap 5)
-   Tip: Change the CSS variables below to customize the entire site palette.
+   TrustVault Design System — Dark Mode & Purple Theme (Bootstrap 5.3)
+   Tip: Adjust the CSS variables below to customize colors across all pages.
    ========================================================================== */
-:root {
-    --tv-bg: #f3f6fb;
-    --tv-surface: #ffffff;
-    --tv-nav-start: #0b1120;
-    --tv-nav-end: #172554;
-    --tv-primary: #2563eb;
-    --tv-primary-hover: #1d4ed8;
-    --tv-accent: #06b6d4;
-    --tv-text: #0f172a;
-    --tv-muted: #64748b;
-    --tv-border: #e2e8f0;
-    --tv-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-    --tv-shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.08);
+:root,
+[data-bs-theme="dark"] {
+    --tv-bg: #090714;
+    --tv-surface: #120f24;
+    --tv-surface-elevated: #1a1536;
+    --tv-nav-start: #0d081f;
+    --tv-nav-end: #27124d;
+    --tv-primary: #8b5cf6;
+    --tv-primary-hover: #7c3aed;
+    --tv-accent: #c084fc;
+    --tv-text: #f3f0ff;
+    --tv-muted: #a6a0c4;
+    --tv-border: rgba(167, 139, 250, 0.2);
+    --tv-shadow-sm: 0 4px 16px rgba(4, 2, 14, 0.45);
+    --tv-shadow-md: 0 14px 34px -8px rgba(139, 92, 246, 0.24);
     --tv-radius: 1rem;
+
+    /* Bootstrap 5.3 dark variable overrides */
+    --bs-body-bg: var(--tv-bg);
+    --bs-body-color: var(--tv-text);
+    --bs-secondary-color: var(--tv-muted);
+    --bs-border-color: var(--tv-border);
+    --bs-card-bg: var(--tv-surface);
+    --bs-tertiary-bg: var(--tv-surface-elevated);
+    --bs-primary: #8b5cf6;
+    --bs-primary-rgb: 139, 92, 246;
+    --bs-link-color: #c084fc;
+    --bs-link-hover-color: #d8b4fe;
 }
 
 body {
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     background-color: var(--tv-bg);
-    background-image: radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.06), transparent 36%),
-                      radial-gradient(circle at 88% 4%, rgba(6, 182, 212, 0.06), transparent 32%);
+    background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 92, 246, 0.18), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(192, 132, 252, 0.12), transparent 34%);
+    background-attachment: fixed;
     color: var(--tv-text);
     -webkit-font-smoothing: antialiased;
+}
+
+.text-primary {
+    color: var(--tv-accent) !important;
+}
+
+.text-muted {
+    color: var(--tv-muted) !important;
 }
 
 /* Navbar */
 .tv-navbar {
     background: linear-gradient(135deg, var(--tv-nav-start) 0%, var(--tv-nav-end) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 0.7rem;
-    padding-bottom: 0.7rem;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.22);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
 }
 
 .tv-navbar .navbar-brand {
     font-size: 1.15rem;
     letter-spacing: -0.01em;
+    color: #ffffff;
 }
 
 .tv-brand-icon {
     width: 34px;
     height: 34px;
     border-radius: 0.65rem;
-    background: rgba(6, 182, 212, 0.16);
-    border: 1px solid rgba(6, 182, 212, 0.35);
+    background: rgba(139, 92, 246, 0.24);
+    border: 1px solid rgba(192, 132, 252, 0.45);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #38bdf8;
+    color: #d8b4fe;
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.3);
 }
 
 .tv-navbar .nav-link {
-    color: rgba(226, 232, 240, 0.84);
+    color: rgba(237, 233, 254, 0.8);
     font-weight: 500;
     font-size: 0.92rem;
     padding: 0.45rem 0.85rem;
@@ -63,13 +89,13 @@ body {
 
 .tv-navbar .nav-link:hover {
     color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.09);
+    background-color: rgba(167, 139, 250, 0.16);
 }
 
 .tv-navbar .nav-link.active {
     color: #ffffff;
-    background-color: rgba(56, 189, 248, 0.18);
-    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+    background-color: rgba(139, 92, 246, 0.32);
+    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.45);
 }
 
 /* Cards & Surfaces */
@@ -80,8 +106,14 @@ body {
     box-shadow: var(--tv-shadow-sm);
 }
 
+.card-header,
+.card-footer {
+    background-color: var(--tv-surface-elevated) !important;
+    border-color: var(--tv-border) !important;
+    color: var(--tv-text);
+}
+
 .card-header {
-    border-bottom: 1px solid var(--tv-border);
     padding: 0.95rem 1.25rem;
     border-top-left-radius: var(--tv-radius) !important;
     border-top-right-radius: var(--tv-radius) !important;
@@ -94,7 +126,25 @@ body {
 .tv-stat-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--tv-shadow-md);
-    border-color: #cbd5e1 !important;
+    border-color: rgba(192, 132, 252, 0.45) !important;
+}
+
+.tv-surface-subtle {
+    background-color: var(--tv-surface-elevated);
+    border-color: var(--tv-border) !important;
+    color: var(--tv-text);
+}
+
+.list-group-item {
+    background-color: transparent;
+    border-color: var(--tv-border);
+    color: var(--tv-text);
+}
+
+.list-group-item-action:hover,
+.list-group-item-action:focus {
+    background-color: rgba(139, 92, 246, 0.14);
+    color: #ffffff;
 }
 
 /* Buttons & Form Inputs */
@@ -105,37 +155,65 @@ body {
 }
 
 .btn-primary {
-    background-color: var(--tv-primary);
-    border-color: var(--tv-primary);
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    border-color: #7c3aed;
+    color: #ffffff;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-    background-color: var(--tv-primary-hover);
-    border-color: var(--tv-primary-hover);
+    background: linear-gradient(135deg, #9333ea 0%, #5b21b6 100%);
+    border-color: #6d28d9;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+}
+
+.btn-outline-primary {
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.5);
+}
+
+.btn-outline-primary:hover {
+    background-color: #7c3aed;
+    border-color: #7c3aed;
+    color: #ffffff;
 }
 
 .form-control,
 .form-select {
+    background-color: #0d0a1b;
+    border-color: rgba(167, 139, 250, 0.28);
+    color: var(--tv-text);
     border-radius: 0.6rem;
-    border-color: #cbd5e1;
     padding: 0.58rem 0.85rem;
 }
 
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--tv-primary);
-    box-shadow: 0 0 0 0.22rem rgba(37, 99, 235, 0.15);
+    background-color: #100c22;
+    color: #ffffff;
+    border-color: var(--tv-accent);
+    box-shadow: 0 0 0 0.22rem rgba(139, 92, 246, 0.25);
+}
+
+.form-control::placeholder {
+    color: #7c759e;
 }
 
 /* Tables */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--tv-text);
+    --bs-table-hover-bg: rgba(139, 92, 246, 0.09);
+    --bs-table-hover-color: #ffffff;
+}
+
 .table > thead > tr > th {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--tv-muted);
+    color: #c4b5fd;
     font-weight: 600;
-    background-color: #f8fafc;
+    background-color: var(--tv-surface-elevated);
     border-bottom: 1px solid var(--tv-border);
     padding-top: 0.8rem;
     padding-bottom: 0.8rem;
@@ -144,20 +222,20 @@ body {
 .table > tbody > tr > td {
     padding-top: 0.85rem;
     padding-bottom: 0.85rem;
-    border-color: #f1f5f9;
+    border-color: rgba(167, 139, 250, 0.12);
 }
 
 /* Upload Drop Zone */
 #dropZone {
     border-style: dashed !important;
-    border-color: #93c5fd !important;
-    background: linear-gradient(180deg, #f8fbff 0%, #f1f5f9 100%) !important;
+    border-color: rgba(167, 139, 250, 0.45) !important;
+    background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, rgba(24, 18, 48, 0.7) 100%) !important;
     transition: all 0.2s ease;
 }
 
 #dropZone.border-primary {
-    border-color: var(--tv-primary) !important;
-    background: #eff6ff !important;
+    border-color: var(--tv-accent) !important;
+    background: rgba(139, 92, 246, 0.2) !important;
 }
 
 /* Permission & Status Badges */
@@ -167,27 +245,36 @@ body {
     padding: 0.4em 0.75em;
 }
 
+.tv-badge-neutral {
+    background-color: rgba(139, 92, 246, 0.16);
+    color: #ddd6fe;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
 .badge-permission-view {
-    background-color: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
+    background-color: rgba(168, 85, 247, 0.2);
+    color: #e9d5ff;
+    border: 1px solid rgba(192, 132, 252, 0.4);
 }
 
 .badge-permission-download {
-    background-color: #dcfce7;
-    color: #15803d;
-    border: 1px solid #bbf7d0;
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.4);
 }
 
-/* Alerts */
+/* Alerts & Code */
 .alert {
     border-radius: 0.75rem;
-    border: 1px solid transparent;
+}
+
+code {
+    color: #d8b4fe;
 }
 
 /* Footer */
 .tv-footer {
-    background-color: rgba(255, 255, 255, 0.85);
+    background-color: rgba(13, 8, 31, 0.85);
     backdrop-filter: blur(8px);
     border-top: 1px solid var(--tv-border);
 }

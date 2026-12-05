@@ -75,7 +75,7 @@
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold"><i class="bi bi-file-earmark-lock me-1 text-primary"></i> Recent Owned Documents</span>
                 <a href="{% url 'documents:my_documents' %}" class="small text-decoration-none">See all</a>
             </div>
@@ -86,7 +86,7 @@
                             <div class="fw-medium">{{ doc.original_filename }}</div>
                             <div class="small text-muted">{{ doc.size_bytes|filesizeformat }} &bull; {{ doc.created_at|date:"M d, Y" }}</div>
                         </div>
-                        <span class="badge text-bg-light border">Private</span>
+                        <span class="badge tv-badge-neutral">Private</span>
                     </a>
                 {% empty %}
                     <div class="p-4 text-center text-muted small">No uploaded documents yet.</div>
@@ -97,7 +97,7 @@
 
     <div class="col-lg-6">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold"><i class="bi bi-people me-1 text-info"></i> Recently Shared With Me</span>
                 <a href="{% url 'sharing:shared_with_me' %}" class="small text-decoration-none">See all</a>
             </div>
@@ -121,13 +121,13 @@
 
     <div class="col-12">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <span class="fw-semibold"><i class="bi bi-activity me-1 text-secondary"></i> Recent Security Activity</span>
                 <a href="{% url 'audit:history' %}" class="small text-decoration-none">Full audit log</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0 small">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Timestamp (UTC)</th>
                             <th>Actor</th>
@@ -140,7 +140,7 @@
                             <tr>
                                 <td class="text-muted">{{ ev.timestamp|date:"Y-m-d H:i:s" }}</td>
                                 <td>{{ ev.actor_username|default:"anonymous" }}</td>
-                                <td><span class="badge text-bg-light border text-dark">{{ ev.action }}</span></td>
+                                <td><span class="badge tv-badge-neutral">{{ ev.action }}</span></td>
                                 <td>{{ ev.document.original_filename|default:"—" }}</td>
                             </tr>
                         {% empty %}
