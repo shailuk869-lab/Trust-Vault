@@ -11,6 +11,10 @@ DEBUG = False
 if not SECRET_KEY or SECRET_KEY.startswith("replace-with"):
     raise RuntimeError("A strong DJANGO_SECRET_KEY must be set in production.")
 
+render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if render_host and render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_host)
+
 if not ALLOWED_HOSTS:
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must be configured in production.")
 
@@ -34,6 +38,10 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
     if o.strip()
 ]
+if render_host:
+    render_origin = f"https://{render_host}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 # Private S3-compatible object storage settings (used by storage backend in apps/documents)
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
