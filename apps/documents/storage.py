@@ -62,6 +62,7 @@ class S3PrivateStorage:
 
     def __init__(self):
         import boto3
+        from botocore.config import Config
 
         self.bucket = settings.AWS_STORAGE_BUCKET_NAME
         if not self.bucket:
@@ -71,6 +72,7 @@ class S3PrivateStorage:
             client_kwargs["region_name"] = settings.AWS_S3_REGION_NAME
         if getattr(settings, "AWS_S3_ENDPOINT_URL", ""):
             client_kwargs["endpoint_url"] = settings.AWS_S3_ENDPOINT_URL
+            client_kwargs["config"] = Config(s3={"addressing_style": "path"})
         if getattr(settings, "AWS_ACCESS_KEY_ID", "") and getattr(settings, "AWS_SECRET_ACCESS_KEY", ""):
             client_kwargs["aws_access_key_id"] = settings.AWS_ACCESS_KEY_ID
             client_kwargs["aws_secret_access_key"] = settings.AWS_SECRET_ACCESS_KEY
