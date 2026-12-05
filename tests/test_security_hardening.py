@@ -110,13 +110,19 @@ class SecurityHardeningTests(TestCase):
             self.assertContains(csv_viewer, "alice,owner")
 
     @override_settings(
+        ALLOWED_HOSTS=["trustvault.onrender.com"],
         SECURE_SSL_REDIRECT=True,
         SECURE_REDIRECT_EXEMPT=[r"^health/$"],
     )
     def test_health_endpoint_exempt_from_ssl_redirect_for_paas_probes(self):
-        health_resp = self.client.get(reverse("core:health"))
+        # Internal orchestrator probe using pod IP over HTTP must still get 200
+        health_resp = self.client.get(reverse("core:health"), HTTP_HOST="10.244.0.15:10000")
         self.assertEqual(health_resp.status_code, 200)
 
-        root_resp = self.client.get(reverse("core:dashboard"))
+        # Normal endpoints still enforce ALLOWED_HOSTS and HTTPS redirect
+        bad_host_resp = self.client.get(reverse("core:dashboard"), HTTP_HOST="10.244.0.15:10000")
+        self.assertEqual(bad_host_resp.status_code, 400)
+
+        root_resp = self.client.get(reverse("core:dashboard"), HTTP_HOST="trustvault.onrender.com")
         self.assertEqual(root_resp.status_code, 301)
         self.assertTrue(root_resp["Location"].startswith("https://"))
