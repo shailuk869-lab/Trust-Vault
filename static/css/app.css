@@ -82,17 +82,9 @@ body {
     color: rgba(237, 233, 254, 0.8);
     font-weight: 500;
     font-size: 0.92rem;
-    padding: 0.5rem 0.95rem;
+    padding: 0.45rem 0.85rem;
     border-radius: 0.55rem;
-    white-space: nowrap;
     transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-@media (min-width: 1200px) {
-    .tv-nav-user-group {
-        border-left: 1px solid rgba(167, 139, 250, 0.22);
-        padding-left: 1.25rem;
-    }
 }
 
 .tv-navbar .nav-link:hover {
