@@ -115,10 +115,11 @@ def record_audit_event(
     )
 
     with transaction.atomic():
-        qs = AuditLog.objects.order_by("-id")
         if connection.vendor == "postgresql":
-            qs = qs.select_for_update()
-        last_entry = qs.first()
+            # Serialize hash-chain appends across concurrent workers in READ COMMITTED mode.
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_advisory_xact_lock(918273645);")
+        last_entry = AuditLog.objects.order_by("-id").first()
         prev_hash = last_entry.event_hash if last_entry else GENESIS_HASH
         ev_hash = compute_event_hash(prev_hash, canonical)
 

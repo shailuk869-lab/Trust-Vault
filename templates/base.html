@@ -14,9 +14,9 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
-    <nav class="navbar navbar-expand-lg navbar-dark tv-navbar shadow-sm">
-        <div class="container">
-            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{% url 'core:dashboard' %}">
+    <nav class="navbar navbar-expand-xl navbar-dark tv-navbar shadow-sm">
+        <div class="container-fluid px-3 px-lg-4 px-xl-5">
+            <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 me-lg-3" href="{% url 'core:dashboard' %}">
                 <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
                 <span>TrustVault</span>
             </a>
@@ -25,7 +25,7 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 {% if request.user.is_authenticated %}
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav me-auto mb-2 mb-xl-0 gap-1 gap-xl-3 ms-xl-3">
                         <li class="nav-item">
                             <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'core:dashboard' %}">
                                 <i class="bi bi-speedometer2 me-1"></i> Dashboard
@@ -57,10 +57,10 @@
                             </a>
                         </li>
                     </ul>
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <ul class="navbar-nav ms-auto align-items-xl-center gap-2 gap-xl-3 ms-xl-4 pt-2 pt-xl-0 tv-nav-user-group">
                         <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">
-                                <i class="bi bi-person-circle me-1"></i> {{ request.user.username }}
+                            <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="Signed in as {{ request.user.username }}">
+                                <i class="bi bi-person-circle me-1"></i> My Profile ({{ request.user.username }})
                             </a>
                         </li>
                         <li class="nav-item">
