@@ -8,7 +8,12 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from apps.documents.models import Document
-from apps.documents.storage import LocalPrivateStorage, PrivateStorageError, S3PrivateStorage
+from apps.documents.storage import (
+    LocalPrivateStorage,
+    PrivateStorageError,
+    S3PrivateStorage,
+    SupabaseRestPrivateStorage,
+)
 from apps.sharing.models import DocumentPermission
 
 User = get_user_model()
@@ -126,3 +131,31 @@ class SecurityHardeningTests(TestCase):
         root_resp = self.client.get(reverse("core:dashboard"), HTTP_HOST="trustvault.onrender.com")
         self.assertEqual(root_resp.status_code, 301)
         self.assertTrue(root_resp["Location"].startswith("https://"))
+
+    @override_settings(
+        STORAGE_BACKEND="supabase",
+        SUPABASE_URL="https://example.supabase.co",
+        SUPABASE_SERVICE_ROLE_KEY="test-service-role-key",
+        SUPABASE_STORAGE_BUCKET="trustvault-private",
+    )
+    def test_supabase_storage_creates_private_bucket_and_streams_bytes(self):
+        fake_resp = MagicMock()
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.read.return_value = b"supabase-private-bytes"
+        calls = []
+
+        def fake_urlopen(req, timeout=15):
+            calls.append((req.full_url, req.get_method(), req.data))
+            if req.get_method() == "GET":
+                return BytesIO(b"supabase-private-bytes")
+            return fake_resp
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            supa = SupabaseRestPrivateStorage()
+            supa.save("vault/ab/file.bin", BytesIO(b"supabase-private-bytes"))
+            stream = supa.open_stream("vault/ab/file.bin")
+            self.assertEqual(stream.read(), b"supabase-private-bytes")
+            supa.delete("vault/ab/file.bin")
+
+        # Verify bucket creation explicitly sets public: False
+        self.assertIn(b'"public": false', calls[0][2])

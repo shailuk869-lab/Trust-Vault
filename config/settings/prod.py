@@ -68,6 +68,8 @@ if os.getenv("VERCEL"):
         },
     }
     AUDIT_ANCHOR_FILE = Path("/tmp/audit_anchor.json")
+    if STORAGE_BACKEND == "local" and os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY"):
+        STORAGE_BACKEND = "supabase"
 
 # Private S3-compatible object storage settings (used by storage backend in apps/documents)
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")

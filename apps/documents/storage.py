@@ -114,9 +114,117 @@ class S3PrivateStorage:
             raise PrivateStorageError("Failed to delete object from private storage.") from exc
 
 
+class SupabaseRestPrivateStorage:
+    """
+    Private Supabase Storage REST adapter using SUPABASE_URL and
+    SUPABASE_SERVICE_ROLE_KEY. Bucket is always created with public=False,
+    and bytes are streamed strictly through Django (never public URLs).
+    """
+
+    def __init__(self):
+        import os
+
+        self.base_url = (
+            getattr(settings, "SUPABASE_URL", "") or os.getenv("SUPABASE_URL", "")
+        ).rstrip("/")
+        self.service_key = (
+            getattr(settings, "SUPABASE_SERVICE_ROLE_KEY", "")
+            or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+        ).strip()
+        self.bucket = (
+            getattr(settings, "SUPABASE_STORAGE_BUCKET", "")
+            or os.getenv("SUPABASE_STORAGE_BUCKET", "trustvault-private")
+        ).strip()
+        if not self.base_url or not self.service_key:
+            raise PrivateStorageError("Supabase Storage credentials are not configured.")
+
+    def _headers(self, content_type: str | None = None) -> dict[str, str]:
+        headers = {
+            "Authorization": f"Bearer {self.service_key}",
+            "apikey": self.service_key,
+        }
+        if content_type:
+            headers["Content-Type"] = content_type
+        return headers
+
+    def _ensure_private_bucket(self) -> None:
+        import json
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            f"{self.base_url}/storage/v1/bucket",
+            data=json.dumps({"id": self.bucket, "name": self.bucket, "public": False}).encode("utf-8"),
+            headers=self._headers("application/json"),
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15):
+                return
+        except urllib.error.HTTPError as exc:
+            # 409 Conflict / 400 Duplicate means bucket already exists
+            if exc.code in {400, 409}:
+                return
+            raise PrivateStorageError("Failed to initialize private Supabase bucket.") from exc
+        except urllib.error.URLError as exc:
+            raise PrivateStorageError("Unable to reach Supabase Storage.") from exc
+
+    def save(self, storage_key: str, file_obj) -> None:
+        import urllib.error
+        import urllib.request
+
+        self._ensure_private_bucket()
+        file_obj.seek(0)
+        payload = file_obj.read()
+        req = urllib.request.Request(
+            f"{self.base_url}/storage/v1/object/{self.bucket}/{storage_key}",
+            data=payload,
+            headers={**self._headers("application/octet-stream"), "x-upsert": "false"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30):
+                return
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            raise PrivateStorageError("Failed to upload object to private Supabase storage.") from exc
+
+    def open_stream(self, storage_key: str):
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            f"{self.base_url}/storage/v1/object/{self.bucket}/{storage_key}",
+            headers=self._headers(),
+            method="GET",
+        )
+        try:
+            return urllib.request.urlopen(req, timeout=30)
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            raise PrivateStorageError("Stored object unavailable in Supabase storage.") from exc
+
+    def delete(self, storage_key: str) -> None:
+        import json
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            f"{self.base_url}/storage/v1/object/{self.bucket}",
+            data=json.dumps({"prefixes": [storage_key]}).encode("utf-8"),
+            headers=self._headers("application/json"),
+            method="DELETE",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15):
+                return
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            raise PrivateStorageError("Failed to delete object from private Supabase storage.") from exc
+
+
 def get_private_storage():
     """Return the configured private storage backend."""
     backend = getattr(settings, "STORAGE_BACKEND", "local").lower()
     if backend == "s3":
         return S3PrivateStorage()
+    if backend == "supabase":
+        return SupabaseRestPrivateStorage()
     return LocalPrivateStorage()
