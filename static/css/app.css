@@ -51,7 +51,7 @@ body {
     color: var(--tv-muted) !important;
 }
 
-/* Navbar */
+/* Navbar (Auth Pages) & Official Left Sidebar Shell */
 .tv-navbar {
     background: linear-gradient(135deg, var(--tv-nav-start) 0%, var(--tv-nav-end) 100%);
     border-bottom: 1px solid rgba(167, 139, 250, 0.22);
@@ -59,15 +59,9 @@ body {
     padding-bottom: 0.75rem;
 }
 
-.tv-navbar .navbar-brand {
-    font-size: 1.15rem;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-}
-
 .tv-brand-icon {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 0.65rem;
     background: rgba(139, 92, 246, 0.24);
     border: 1px solid rgba(192, 132, 252, 0.45);
@@ -76,26 +70,116 @@ body {
     justify-content: center;
     color: #d8b4fe;
     box-shadow: 0 0 14px rgba(139, 92, 246, 0.3);
+    flex-shrink: 0;
 }
 
-.tv-navbar .nav-link {
+.tv-brand-subtitle {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    color: #a78bfa;
+    font-weight: 600;
+}
+
+.tv-sidebar {
+    width: 264px;
+    background: linear-gradient(180deg, #0c081c 0%, #150d2e 58%, #0f0a22 100%);
+    border-right: 1px solid var(--tv-border);
+    box-shadow: 4px 0 24px rgba(3, 1, 12, 0.45);
+}
+
+@media (min-width: 992px) {
+    .tv-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+}
+
+.tv-sidebar-header {
+    border-bottom: 1px solid var(--tv-border);
+}
+
+.tv-nav-section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #7c759e;
+    padding: 0 0.75rem;
+    margin-bottom: 0.45rem;
+}
+
+.tv-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     color: rgba(237, 233, 254, 0.8);
     font-weight: 500;
     font-size: 0.92rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 0.55rem;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    padding: 0.62rem 0.85rem;
+    border-radius: 0.65rem;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-.tv-navbar .nav-link:hover {
-    color: #ffffff;
-    background-color: rgba(167, 139, 250, 0.16);
+.tv-sidebar-link i {
+    font-size: 1.02rem;
+    color: #a78bfa;
+    width: 1.15rem;
+    text-align: center;
 }
 
-.tv-navbar .nav-link.active {
+.tv-sidebar-link:hover {
     color: #ffffff;
-    background-color: rgba(139, 92, 246, 0.32);
-    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.45);
+    background-color: rgba(139, 92, 246, 0.16);
+}
+
+.tv-sidebar-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.34) 0%, rgba(109, 40, 217, 0.28) 100%);
+    border-color: rgba(192, 132, 252, 0.42);
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.22);
+}
+
+.tv-sidebar-link.active i {
+    color: #e9d5ff;
+}
+
+.tv-sidebar-footer {
+    border-top: 1px solid var(--tv-border);
+    background-color: rgba(9, 6, 20, 0.45);
+}
+
+.tv-profile-card {
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.tv-profile-card:hover,
+.tv-profile-card.active {
+    background-color: rgba(139, 92, 246, 0.16);
+    border-color: rgba(192, 132, 252, 0.3);
+}
+
+.tv-avatar-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tv-topbar {
+    background-color: rgba(13, 8, 31, 0.72);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--tv-border);
+    min-height: 54px;
 }
 
 /* Cards & Surfaces */
