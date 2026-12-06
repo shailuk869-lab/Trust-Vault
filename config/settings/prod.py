@@ -15,6 +15,15 @@ render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
 if render_host and render_host not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(render_host)
 
+vercel_hosts = [
+    os.getenv("VERCEL_URL", "").strip(),
+    os.getenv("VERCEL_BRANCH_URL", "").strip(),
+    os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "").strip(),
+]
+for v_host in vercel_hosts:
+    if v_host and v_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(v_host)
+
 if not ALLOWED_HOSTS:
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must be configured in production.")
 
@@ -43,6 +52,21 @@ if render_host:
     render_origin = f"https://{render_host}"
     if render_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+for v_host in vercel_hosts:
+    if v_host:
+        v_origin = f"https://{v_host}"
+        if v_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(v_origin)
+
+if os.getenv("VERCEL"):
+    # Vercel @vercel/python does not execute collectstatic by default; allow WhiteNoise finders.
+    WHITENOISE_USE_FINDERS = True
+    STORAGES = {
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 # Private S3-compatible object storage settings (used by storage backend in apps/documents)
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
