@@ -81,12 +81,17 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 # Database configuration (PostgreSQL)
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DATABASE_URL = (
+    os.getenv("DATABASE_URL", "").strip()
+    or os.getenv("POSTGRES_URL_NON_POOLING", "").strip()
+    or os.getenv("POSTGRES_URL", "").strip()
+    or os.getenv("PRISMA_DATABASE_URL", "").strip()
+)
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
+            conn_max_age=0 if os.getenv("VERCEL") else 600,
         )
     }
 else:

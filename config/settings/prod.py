@@ -67,6 +67,7 @@ if os.getenv("VERCEL"):
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
+    AUDIT_ANCHOR_FILE = Path("/tmp/audit_anchor.json")
 
 # Private S3-compatible object storage settings (used by storage backend in apps/documents)
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
