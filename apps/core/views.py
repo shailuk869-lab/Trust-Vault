@@ -66,3 +66,8 @@ def home_or_dashboard(request):
 def health_check(request):
     """Lightweight health probe for deployment readiness."""
     return JsonResponse({"status": "ok", "service": "trustvault"})
+
+
+def csrf_failure_view(request, reason=""):
+    """User-friendly 403 CSRF page (e.g. stale form after browser Back)."""
+    return render(request, "403_csrf.html", status=403)

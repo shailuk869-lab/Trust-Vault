@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -39,6 +40,7 @@ def _safe_audit_log(*, actor, action, request=None, document=None, metadata=None
     )
 
 
+@never_cache
 def register_view(request):
     """Register a new TrustVault user account (FR-01)."""
     if request.user.is_authenticated:
@@ -62,6 +64,7 @@ def register_view(request):
     return render(request, "accounts/register.html", {"form": form})
 
 
+@never_cache
 def login_view(request):
     """Authenticate user and establish a secure session (FR-02)."""
     if request.user.is_authenticated:

@@ -79,3 +79,18 @@ class AccountsSecurityTests(TestCase):
         after_logout = self.client.get(reverse("accounts:profile"))
         self.assertEqual(after_logout.status_code, 302)
         self.assertIn(reverse("accounts:login"), after_logout.url)
+
+    def test_login_page_prevents_caching_and_redirects_authenticated_user(self):
+        login_get = self.client.get(reverse("accounts:login"))
+        self.assertEqual(login_get.status_code, 200)
+        cache_ctrl = login_get.headers.get("Cache-Control", "")
+        self.assertIn("no-store", cache_ctrl)
+
+        user = User.objects.create_user(
+            username="backbtn",
+            email="backbtn@example.com",
+            password="Str0ngVaultPass!99",
+        )
+        self.client.force_login(user)
+        revisit = self.client.get(reverse("accounts:login"))
+        self.assertRedirects(revisit, reverse("core:dashboard"))
