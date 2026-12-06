@@ -62,6 +62,8 @@ for v_host in vercel_hosts:
 if os.getenv("VERCEL"):
     # Vercel @vercel/python does not execute collectstatic by default; allow WhiteNoise finders.
     WHITENOISE_USE_FINDERS = True
+    STATIC_ROOT = Path("/tmp/staticfiles")
+    STATIC_ROOT.mkdir(parents=True, exist_ok=True)
     STORAGES = {
         "staticfiles": {
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
