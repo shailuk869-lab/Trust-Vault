@@ -15,17 +15,20 @@
 </head>
 <body class="min-vh-100">
 {% if request.user.is_authenticated %}
-<div class="tv-app-shell d-flex min-vh-100">
-    <!-- Official Left Sidebar (Fixed on lg+, Offcanvas Drawer on mobile/tablet) -->
+<div class="tv-app-shell d-flex min-vh-100" id="tvAppShell">
+    <!-- Official Left Sidebar (Collapsible on lg+, Offcanvas Drawer on mobile/tablet) -->
     <aside class="offcanvas-lg offcanvas-start tv-sidebar d-flex flex-column flex-shrink-0" tabindex="-1" id="tvSidebar" aria-labelledby="tvSidebarLabel">
         <div class="tv-sidebar-header d-flex align-items-center justify-content-between px-3 py-3">
-            <a class="text-decoration-none d-flex align-items-center gap-2" href="{% url 'core:dashboard' %}" id="tvSidebarLabel">
+            <a class="text-decoration-none d-flex align-items-center gap-2 text-nowrap" href="{% url 'core:dashboard' %}" id="tvSidebarLabel">
                 <span class="tv-brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
                 <div>
                     <div class="fw-bold text-white lh-sm">TrustVault</div>
                     <div class="tv-brand-subtitle">ACCESS CONTROL VAULT</div>
                 </div>
             </a>
+            <button type="button" class="btn btn-sm tv-sidebar-close-btn d-none d-lg-inline-flex align-items-center justify-content-center" id="tvSidebarCloseDesktop" title="Close sidebar" aria-label="Close sidebar">
+                <i class="bi bi-chevron-left"></i>
+            </button>
             <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#tvSidebar" aria-label="Close navigation"></button>
         </div>
 
@@ -96,8 +99,8 @@
     <div class="tv-main-wrapper d-flex flex-column flex-grow-1 min-w-0">
         <header class="tv-topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-2">
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tvSidebar" aria-controls="tvSidebar" aria-label="Open navigation">
-                    <i class="bi bi-list fs-5"></i>
+                <button class="btn btn-sm tv-sidebar-toggle-btn d-inline-flex align-items-center gap-1" type="button" id="tvSidebarToggle" title="Toggle sidebar" aria-label="Toggle navigation" aria-controls="tvSidebar">
+                    <i class="bi bi-layout-sidebar"></i>
                 </button>
                 <span class="small text-muted d-none d-sm-inline">
                     <i class="bi bi-lock-fill text-primary me-1"></i>
@@ -157,6 +160,41 @@
 {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const shell = document.getElementById("tvAppShell");
+        const sidebar = document.getElementById("tvSidebar");
+        const toggleBtn = document.getElementById("tvSidebarToggle");
+        const closeDesktopBtn = document.getElementById("tvSidebarCloseDesktop");
+        if (!shell || !sidebar || !toggleBtn) return;
+
+        const STORAGE_KEY = "trustvault.sidebarCollapsed";
+        const isDesktop = () => window.matchMedia("(min-width: 992px)").matches;
+
+        if (isDesktop() && localStorage.getItem(STORAGE_KEY) === "true") {
+            shell.classList.add("tv-sidebar-collapsed");
+        }
+
+        function setDesktopCollapsed(collapsed) {
+            shell.classList.toggle("tv-sidebar-collapsed", collapsed);
+            localStorage.setItem(STORAGE_KEY, collapsed ? "true" : "false");
+        }
+
+        toggleBtn.addEventListener("click", function () {
+            if (isDesktop()) {
+                setDesktopCollapsed(!shell.classList.contains("tv-sidebar-collapsed"));
+            } else if (window.bootstrap) {
+                bootstrap.Offcanvas.getOrCreateInstance(sidebar).toggle();
+            }
+        });
+
+        if (closeDesktopBtn) {
+            closeDesktopBtn.addEventListener("click", function () {
+                setDesktopCollapsed(true);
+            });
+        }
+    });
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -92,7 +92,35 @@ body {
         position: sticky;
         top: 0;
         height: 100vh;
+        transition: width 0.22s ease, min-width 0.22s ease, opacity 0.18s ease;
+        overflow: hidden;
     }
+
+    .tv-app-shell.tv-sidebar-collapsed .tv-sidebar {
+        width: 0 !important;
+        min-width: 0 !important;
+        border-right: none;
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.tv-sidebar-toggle-btn,
+.tv-sidebar-close-btn {
+    color: #d8b4fe;
+    border-color: rgba(167, 139, 250, 0.35);
+    background-color: rgba(139, 92, 246, 0.12);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+}
+
+.tv-sidebar-toggle-btn:hover,
+.tv-sidebar-close-btn:hover {
+    color: #ffffff;
+    border-color: rgba(192, 132, 252, 0.6);
+    background-color: rgba(139, 92, 246, 0.28);
 }
 
 .tv-sidebar-header {
