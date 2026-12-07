@@ -27,8 +27,8 @@
             <div class="col-auto">
                 <label for="actionFilter" class="col-form-label small fw-semibold">Filter by Action:</label>
             </div>
-            <div class="col-auto">
-                <select name="action" id="actionFilter" class="form-select form-select-sm" onchange="this.form.submit()">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <select name="action" id="actionFilter" class="form-select form-select-sm w-100" style="min-width: 240px;" onchange="this.form.submit()">
                     <option value="">All Actions</option>
                     {% for act in available_actions %}
                         <option value="{{ act }}" {% if action_filter == act %}selected{% endif %}>{{ act }}</option>
@@ -37,7 +37,7 @@
             </div>
             {% if action_filter %}
                 <div class="col-auto">
-                    <a href="{% url 'audit:history' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                    <a href="{% url 'audit:history' %}" class="btn btn-sm tv-btn-purple-soft">Reset</a>
                 </div>
             {% endif %}
         </form>

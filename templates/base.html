@@ -29,8 +29,8 @@
                     <div class="tv-brand-subtitle">ACCESS CONTROL VAULT</div>
                 </div>
             </a>
-            <button type="button" class="btn btn-sm tv-sidebar-close-btn d-inline-flex align-items-center justify-content-center" id="tvSidebarCloseBtn" title="Close sidebar" aria-label="Close sidebar">
-                <i class="bi bi-x-lg"></i>
+            <button type="button" class="tv-sidebar-close-btn d-inline-flex align-items-center justify-content-center" id="tvSidebarCloseBtn" title="Close sidebar" aria-label="Close sidebar">
+                <i class="bi bi-x-lg fs-5"></i>
             </button>
         </div>
 
@@ -45,7 +45,7 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link tv-sidebar-link {% if request.resolver_match.url_name == 'my_documents' %}active{% endif %}" href="{% url 'documents:my_documents' %}">
-                        <i class="bi bi-folder2-lock"></i>
+                        <i class="bi bi-folder-fill"></i>
                         <span>My Documents</span>
                     </a>
                 </li>
@@ -101,8 +101,8 @@
     <div class="tv-main-wrapper d-flex flex-column min-vh-100 w-100">
         <header class="tv-topbar d-flex align-items-center justify-content-between px-3 px-md-4 py-2">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm tv-sidebar-toggle-btn d-inline-flex align-items-center justify-content-center" type="button" id="tvSidebarToggle" title="Open navigation menu" aria-label="Open navigation menu" aria-controls="tvSidebar" aria-expanded="false">
-                    <i class="bi bi-list fs-5"></i>
+                <button class="tv-sidebar-toggle-btn d-inline-flex align-items-center justify-content-center" type="button" id="tvSidebarToggle" title="Open navigation menu" aria-label="Open navigation menu" aria-controls="tvSidebar" aria-expanded="false">
+                    <i class="bi bi-list fs-4"></i>
                 </button>
                 <a class="text-decoration-none d-flex align-items-center gap-2 fw-bold text-white" href="{% url 'core:dashboard' %}">
                     <i class="bi bi-shield-lock-fill text-primary"></i>

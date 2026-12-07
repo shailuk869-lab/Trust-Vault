@@ -135,20 +135,18 @@ body {
 .tv-sidebar-toggle-btn,
 .tv-sidebar-close-btn {
     color: #e9d5ff;
-    border: 1px solid rgba(167, 139, 250, 0.38);
-    background-color: rgba(139, 92, 246, 0.14);
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border-radius: 0.55rem;
-    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0.25rem;
+    cursor: pointer;
+    line-height: 1;
 }
 
 .tv-sidebar-toggle-btn:hover,
 .tv-sidebar-close-btn:hover {
     color: #ffffff;
-    border-color: rgba(192, 132, 252, 0.7);
-    background-color: rgba(139, 92, 246, 0.32);
+    opacity: 0.85;
 }
 
 .tv-sidebar-header {
@@ -306,24 +304,24 @@ body {
 }
 
 .tv-quick-pill-history {
-    background: rgba(99, 102, 241, 0.16);
-    border-color: rgba(129, 140, 248, 0.35);
-    color: #e0e7ff;
+    background: rgba(139, 92, 246, 0.18);
+    border-color: rgba(167, 139, 250, 0.42);
+    color: #ede9fe;
 }
 
 .tv-quick-pill-history:hover {
-    background: rgba(99, 102, 241, 0.26);
+    background: rgba(139, 92, 246, 0.32);
     color: #ffffff;
 }
 
 .tv-quick-pill-nearby {
-    background: rgba(20, 184, 166, 0.16);
-    border-color: rgba(45, 212, 191, 0.35);
-    color: #ccfbf1;
+    background: rgba(139, 92, 246, 0.18);
+    border-color: rgba(167, 139, 250, 0.42);
+    color: #ede9fe;
 }
 
 .tv-quick-pill-nearby:hover {
-    background: rgba(20, 184, 166, 0.26);
+    background: rgba(139, 92, 246, 0.32);
     color: #ffffff;
 }
 
@@ -420,6 +418,39 @@ body {
 .btn-outline-primary:hover {
     background-color: #7c3aed;
     border-color: #7c3aed;
+    color: #ffffff;
+}
+
+.tv-btn-purple-soft {
+    background-color: rgba(139, 92, 246, 0.18);
+    border: 1px solid rgba(167, 139, 250, 0.42);
+    color: #ede9fe;
+}
+
+.tv-btn-purple-soft:hover,
+.tv-btn-purple-soft:focus {
+    background-color: #7c3aed;
+    border-color: #8b5cf6;
+    color: #ffffff;
+}
+
+/* Opaque autocomplete dropdown in Manage Access */
+.tv-suggestions-menu {
+    background-color: #191433;
+    border: 1px solid rgba(192, 132, 252, 0.48);
+    border-radius: 0.65rem;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.tv-suggestions-menu .list-group-item {
+    background-color: #191433;
+    color: #f3f0ff;
+    border-color: rgba(167, 139, 250, 0.16);
+}
+
+.tv-suggestions-menu .list-group-item:hover {
+    background-color: #6d28d9;
     color: #ffffff;
 }
 

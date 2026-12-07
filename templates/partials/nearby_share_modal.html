@@ -1,16 +1,16 @@
-<!-- Nearby / Bluetooth / Quick Share Modal (authorized OWNER or DOWNLOAD documents only) -->
+<!-- Bluetooth Quick Share Modal (authorized OWNER or DOWNLOAD documents only) -->
 <div class="modal fade" id="nearbyShareModal" tabindex="-1" aria-labelledby="nearbyShareModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content tv-modal-surface">
             <div class="modal-header">
                 <h2 class="modal-title h5 fw-bold mb-0" id="nearbyShareModalLabel">
-                    <i class="bi bi-bluetooth text-info me-2"></i>Nearby / Bluetooth Quick Share
+                    <i class="bi bi-bluetooth text-primary me-2"></i>Bluetooth Quick Share
                 </h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p class="small text-muted mb-3">
-                    Send an authorized document to nearby devices using <strong>Quick Share / Easy Share / Bluetooth</strong> on your device. Every transfer is authorized and logged in Audit History.
+                    Send an authorized document to nearby devices using <strong>Bluetooth Quick Share</strong>. Every transfer is authorized on the server and recorded in Audit History.
                 </p>
 
                 <div class="mb-3">
@@ -29,16 +29,16 @@
 
                 <div class="d-grid gap-2">
                     <button type="button" id="btnNativeQuickShare" class="btn btn-primary">
-                        <i class="bi bi-send-check me-1"></i> Share via Quick Share / Easy Share
+                        <i class="bi bi-bluetooth me-1"></i> Share via Bluetooth Quick Share
                     </button>
-                    <button type="button" id="btnBluetoothScan" class="btn btn-outline-info">
-                        <i class="bi bi-bluetooth me-1"></i> Scan Nearby Bluetooth Device
+                    <button type="button" id="btnBluetoothScan" class="btn tv-btn-purple-soft">
+                        <i class="bi bi-broadcast me-1"></i> Check Nearby Bluetooth Devices
                     </button>
                 </div>
             </div>
             <div class="modal-footer justify-content-between small text-muted">
                 <span><i class="bi bi-shield-lock me-1"></i>Only OWNER or DOWNLOAD files can be sent</span>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-sm tv-btn-purple-soft" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -59,7 +59,6 @@ document.addEventListener("DOMContentLoaded", function () {
         statusBox.classList.remove("d-none");
     }
 
-    // Allow document buttons anywhere on the page to pre-select a file in the modal
     document.querySelectorAll("[data-nearby-url]").forEach(btn => {
         btn.addEventListener("click", function () {
             const url = this.getAttribute("data-nearby-url");
@@ -90,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const mime = selected.getAttribute("data-mime") || "application/octet-stream";
 
             if (!navigator.share) {
-                showStatus("Your browser does not support OS Quick Share directly from web pages. Downloading authorized file so you can send via Quick Share / Easy Share / Bluetooth...", "info");
+                showStatus("Opening authorized download so you can send the file directly via Bluetooth Quick Share on your device.", "info");
                 window.location.href = downloadUrl;
                 return;
             }
@@ -105,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const blob = await resp.blob();
                 const file = new File([blob], filename, { type: mime });
                 if (navigator.canShare && !navigator.canShare({ files: [file] })) {
-                    showStatus("This device browser cannot attach files via Web Share. Starting authorized download so you can send via Quick Share / Easy Share.", "warning");
+                    showStatus("Downloading authorized file so you can send it via your device's Bluetooth Quick Share.", "warning");
                     window.location.href = downloadUrl;
                     return;
                 }
@@ -114,12 +113,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     text: "Shared securely via TrustVault",
                     files: [file],
                 });
-                showStatus("Handed off to your device's Quick Share / Nearby Share menu.", "success");
+                showStatus("Handed off to your device's Bluetooth Quick Share menu.", "success");
             } catch (err) {
                 if (err && err.name === "AbortError") {
                     showStatus("Share cancelled.", "secondary");
                 } else {
-                    showStatus("Could not launch OS share sheet. Starting authorized download so you can send via Quick Share / Easy Share.", "warning");
+                    showStatus("Starting authorized download so you can send via Bluetooth Quick Share.", "warning");
                     window.location.href = downloadUrl;
                 }
             }
@@ -129,19 +128,37 @@ document.addEventListener("DOMContentLoaded", function () {
     if (btBtn) {
         btBtn.addEventListener("click", async function () {
             if (!navigator.bluetooth) {
-                showStatus("Web Bluetooth scanning requires Chrome or Edge on HTTPS/localhost with Bluetooth enabled. Use 'Share via Quick Share / Easy Share' above for nearby phone/PC transfer.", "warning");
+                showStatus("Web Bluetooth scanning requires Chrome or Edge over HTTPS with Bluetooth enabled. Click 'Share via Bluetooth Quick Share' above to send files.", "warning");
                 return;
             }
             try {
-                showStatus("Scanning for nearby Bluetooth devices...", "info");
-                const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-                const label = device.name || device.id || "Nearby Device";
-                showStatus("Paired view with '" + label + "'. Browsers restrict direct OBEX file push over Web Bluetooth, so click 'Share via Quick Share / Easy Share' above to transfer the file to " + label + ".", "success");
+                showStatus("Opening Bluetooth device picker (if a device doesn't broadcast a BLE name, browsers hide it for privacy; use 'Share via Bluetooth Quick Share' above to see full device names).", "info");
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ["generic_access", "device_information"],
+                });
+                let deviceName = device.name;
+                if (!deviceName && device.gatt) {
+                    try {
+                        const server = await device.gatt.connect();
+                        const svc = await server.getPrimaryService("generic_access");
+                        const chr = await svc.getCharacteristic("gap.device_name");
+                        const val = await chr.readValue();
+                        deviceName = new TextDecoder().decode(val);
+                    } catch (_) {
+                        // Browser/OS may withhold GAP name when not broadcast
+                    }
+                }
+                if (deviceName) {
+                    showStatus("Selected Bluetooth device: " + deviceName + ". Click 'Share via Bluetooth Quick Share' above to transfer the file.", "success");
+                } else {
+                    showStatus("Bluetooth device selected (name withheld by browser BLE privacy). Click 'Share via Bluetooth Quick Share' above to pick your named device in the OS share sheet.", "info");
+                }
             } catch (err) {
                 if (err && err.name === "NotFoundError") {
                     showStatus("Bluetooth device selection cancelled.", "secondary");
                 } else {
-                    showStatus("Bluetooth scan unavailable (" + (err.message || "permission denied") + "). Use 'Share via Quick Share / Easy Share' above.", "warning");
+                    showStatus("Bluetooth scan unavailable (" + (err.message || "permission denied") + "). Use 'Share via Bluetooth Quick Share' above.", "warning");
                 }
             }
         });

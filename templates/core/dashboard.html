@@ -10,7 +10,7 @@
         <a href="{% url 'documents:upload' %}" class="btn btn-primary">
             <i class="bi bi-cloud-upload me-1"></i> Upload Document
         </a>
-        <a href="{% url 'sharing:overview' %}" class="btn btn-outline-secondary">
+        <a href="{% url 'sharing:overview' %}" class="btn btn-primary">
             <i class="bi bi-people me-1"></i> Manage Permissions
         </a>
     </div>
@@ -47,8 +47,8 @@
         </div>
         <div class="col-sm-6 col-md-5 col-lg-4">
             <button type="button" class="tv-quick-pill tv-quick-pill-nearby w-100" data-bs-toggle="modal" data-bs-target="#nearbyShareModal">
-                <span class="tv-pill-icon bg-info text-dark"><i class="bi bi-bluetooth"></i></span>
-                <span>Bluetooth / Quick Share</span>
+                <span class="tv-pill-icon bg-primary text-white"><i class="bi bi-bluetooth"></i></span>
+                <span>Bluetooth Quick Share</span>
             </button>
         </div>
     </div>
@@ -60,7 +60,7 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="text-muted small fw-medium">My Documents</span>
-                    <i class="bi bi-folder2-lock text-primary fs-5"></i>
+                    <i class="bi bi-folder-fill text-primary fs-5"></i>
                 </div>
                 <div class="h3 fw-bold mb-1">{{ owned_count }}</div>
                 <a href="{% url 'documents:my_documents' %}" class="small text-decoration-none">View vault &rarr;</a>
@@ -114,7 +114,7 @@
     <div class="col-lg-6">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span class="fw-semibold"><i class="bi bi-folder2-lock me-1 text-primary"></i> Recent Owned Documents</span>
+                <span class="fw-semibold"><i class="bi bi-folder-fill me-1 text-primary"></i> Recent Owned Documents</span>
                 <a href="{% url 'documents:my_documents' %}" class="small text-decoration-none">See all</a>
             </div>
             <div class="list-group list-group-flush">
@@ -130,17 +130,17 @@
                             <span class="badge tv-badge-neutral">Private</span>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="{% url 'documents:viewer' doc.id %}" class="btn btn-sm btn-outline-primary">
+                            <a href="{% url 'documents:viewer' doc.id %}" class="btn btn-sm tv-btn-purple-soft">
                                 <i class="bi bi-eye me-1"></i> View
                             </a>
-                            <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-outline-success">
+                            <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm tv-btn-purple-soft">
                                 <i class="bi bi-download me-1"></i> Download
                             </a>
-                            <a href="{% url 'sharing:manage_document' doc.id %}" class="btn btn-sm btn-outline-secondary">
+                            <a href="{% url 'sharing:manage_document' doc.id %}" class="btn btn-sm tv-btn-purple-soft">
                                 <i class="bi bi-share me-1"></i> Share
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#nearbyShareModal" data-nearby-url="{% url 'documents:download' doc.id %}" data-nearby-filename="{{ doc.original_filename }}" data-nearby-mime="{{ doc.content_type }}">
-                                <i class="bi bi-bluetooth me-1"></i> Quick Share
+                            <button type="button" class="btn btn-sm tv-btn-purple-soft" data-bs-toggle="modal" data-bs-target="#nearbyShareModal" data-nearby-url="{% url 'documents:download' doc.id %}" data-nearby-filename="{{ doc.original_filename }}" data-nearby-mime="{{ doc.content_type }}">
+                                <i class="bi bi-bluetooth me-1"></i> Bluetooth Quick Share
                             </button>
                         </div>
                     </div>
@@ -170,11 +170,11 @@
                             </span>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="{% url 'documents:viewer' share.document.id %}" class="btn btn-sm btn-outline-primary">
+                            <a href="{% url 'documents:viewer' share.document.id %}" class="btn btn-sm tv-btn-purple-soft">
                                 <i class="bi bi-eye me-1"></i> View
                             </a>
                             {% if share.permission == 'DOWNLOAD' %}
-                                <a href="{% url 'documents:download' share.document.id %}" class="btn btn-sm btn-outline-success">
+                                <a href="{% url 'documents:download' share.document.id %}" class="btn btn-sm tv-btn-purple-soft">
                                     <i class="bi bi-download me-1"></i> Download
                                 </a>
                             {% endif %}

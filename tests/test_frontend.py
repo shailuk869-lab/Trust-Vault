@@ -46,13 +46,13 @@ class FrontendPagesTests(TestCase):
             self.assertEqual(resp.status_code, 200, f"Failed route: {route}")
 
         dash = self.client.get(reverse("core:dashboard"))
-        for expected_text in ["Send", "Receive", "History", "Bluetooth / Quick Share"]:
+        for expected_text in ["Send", "Receive", "History", "Bluetooth Quick Share"]:
             self.assertContains(dash, expected_text)
 
-    def test_public_auth_pages_render_200_with_quote(self):
+    def test_public_auth_pages_render_200(self):
         login_resp = self.client.get(reverse("accounts:login"))
         self.assertEqual(login_resp.status_code, 200)
-        self.assertContains(login_resp, "tv-login-quote")
+        self.assertNotContains(login_resp, "tv-login-quote")
         reg_resp = self.client.get(reverse("accounts:register"))
         self.assertEqual(reg_resp.status_code, 200)
 
@@ -64,7 +64,7 @@ class FrontendPagesTests(TestCase):
             doc = Document.objects.get(owner=self.user)
 
             my_docs = self.client.get(reverse("documents:my_documents"))
-            for expected in ["Owner:", "Permission:", "Actions:", "View", "Download", "Share", "Bluetooth / Quick Share"]:
+            for expected in ["Owner:", "Permission:", "Actions:", "View", "Download", "Share", "Bluetooth Quick Share"]:
                 self.assertContains(my_docs, expected)
 
             DocumentPermission.objects.create(
