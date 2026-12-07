@@ -1,0 +1,150 @@
+<!-- Nearby / Bluetooth / Quick Share Modal (authorized OWNER or DOWNLOAD documents only) -->
+<div class="modal fade" id="nearbyShareModal" tabindex="-1" aria-labelledby="nearbyShareModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tv-modal-surface">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold mb-0" id="nearbyShareModalLabel">
+                    <i class="bi bi-bluetooth text-info me-2"></i>Nearby / Bluetooth Quick Share
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Send an authorized document to nearby devices using <strong>Quick Share / Easy Share / Bluetooth</strong> on your device. Every transfer is authorized and logged in Audit History.
+                </p>
+
+                <div class="mb-3">
+                    <label for="nearbyDocSelect" class="form-label small fw-semibold">Selected Document</label>
+                    <select id="nearbyDocSelect" class="form-select">
+                        <option value="">-- Choose a downloadable document --</option>
+                        {% for ndoc in nearby_share_docs %}
+                            <option value="{% url 'documents:download' ndoc.id %}" data-filename="{{ ndoc.original_filename }}" data-mime="{{ ndoc.content_type }}">
+                                {{ ndoc.original_filename }} ({{ ndoc.size_bytes|filesizeformat }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="nearbyShareStatus" class="alert alert-info py-2 small d-none" role="status"></div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" id="btnNativeQuickShare" class="btn btn-primary">
+                        <i class="bi bi-send-check me-1"></i> Share via Quick Share / Easy Share
+                    </button>
+                    <button type="button" id="btnBluetoothScan" class="btn btn-outline-info">
+                        <i class="bi bi-bluetooth me-1"></i> Scan Nearby Bluetooth Device
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between small text-muted">
+                <span><i class="bi bi-shield-lock me-1"></i>Only OWNER or DOWNLOAD files can be sent</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modalEl = document.getElementById("nearbyShareModal");
+    const docSelect = document.getElementById("nearbyDocSelect");
+    const statusBox = document.getElementById("nearbyShareStatus");
+    const quickBtn = document.getElementById("btnNativeQuickShare");
+    const btBtn = document.getElementById("btnBluetoothScan");
+    if (!modalEl || !docSelect) return;
+
+    function showStatus(msg, level) {
+        statusBox.className = "alert alert-" + (level || "info") + " py-2 small";
+        statusBox.textContent = msg;
+        statusBox.classList.remove("d-none");
+    }
+
+    // Allow document buttons anywhere on the page to pre-select a file in the modal
+    document.querySelectorAll("[data-nearby-url]").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const url = this.getAttribute("data-nearby-url");
+            const filename = this.getAttribute("data-nearby-filename") || "document";
+            const mime = this.getAttribute("data-nearby-mime") || "application/octet-stream";
+
+            let matched = Array.from(docSelect.options).find(opt => opt.value === url);
+            if (!matched) {
+                matched = new Option(filename, url, true, true);
+                matched.setAttribute("data-filename", filename);
+                matched.setAttribute("data-mime", mime);
+                docSelect.add(matched);
+            }
+            docSelect.value = url;
+            statusBox.classList.add("d-none");
+        });
+    });
+
+    if (quickBtn) {
+        quickBtn.addEventListener("click", async function () {
+            const selected = docSelect.options[docSelect.selectedIndex];
+            if (!selected || !selected.value) {
+                showStatus("Please select a document first.", "warning");
+                return;
+            }
+            const downloadUrl = selected.value;
+            const filename = selected.getAttribute("data-filename") || "trustvault-document";
+            const mime = selected.getAttribute("data-mime") || "application/octet-stream";
+
+            if (!navigator.share) {
+                showStatus("Your browser does not support OS Quick Share directly from web pages. Downloading authorized file so you can send via Quick Share / Easy Share / Bluetooth...", "info");
+                window.location.href = downloadUrl;
+                return;
+            }
+
+            try {
+                showStatus("Preparing authorized document stream...", "info");
+                const resp = await fetch(downloadUrl, { credentials: "same-origin" });
+                if (!resp.ok) {
+                    showStatus("Authorization failed (" + resp.status + "). Only OWNER or DOWNLOAD users can share file bytes.", "danger");
+                    return;
+                }
+                const blob = await resp.blob();
+                const file = new File([blob], filename, { type: mime });
+                if (navigator.canShare && !navigator.canShare({ files: [file] })) {
+                    showStatus("This device browser cannot attach files via Web Share. Starting authorized download so you can send via Quick Share / Easy Share.", "warning");
+                    window.location.href = downloadUrl;
+                    return;
+                }
+                await navigator.share({
+                    title: filename + " — TrustVault",
+                    text: "Shared securely via TrustVault",
+                    files: [file],
+                });
+                showStatus("Handed off to your device's Quick Share / Nearby Share menu.", "success");
+            } catch (err) {
+                if (err && err.name === "AbortError") {
+                    showStatus("Share cancelled.", "secondary");
+                } else {
+                    showStatus("Could not launch OS share sheet. Starting authorized download so you can send via Quick Share / Easy Share.", "warning");
+                    window.location.href = downloadUrl;
+                }
+            }
+        });
+    }
+
+    if (btBtn) {
+        btBtn.addEventListener("click", async function () {
+            if (!navigator.bluetooth) {
+                showStatus("Web Bluetooth scanning requires Chrome or Edge on HTTPS/localhost with Bluetooth enabled. Use 'Share via Quick Share / Easy Share' above for nearby phone/PC transfer.", "warning");
+                return;
+            }
+            try {
+                showStatus("Scanning for nearby Bluetooth devices...", "info");
+                const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+                const label = device.name || device.id || "Nearby Device";
+                showStatus("Paired view with '" + label + "'. Browsers restrict direct OBEX file push over Web Bluetooth, so click 'Share via Quick Share / Easy Share' above to transfer the file to " + label + ".", "success");
+            } catch (err) {
+                if (err && err.name === "NotFoundError") {
+                    showStatus("Bluetooth device selection cancelled.", "secondary");
+                } else {
+                    showStatus("Bluetooth scan unavailable (" + (err.message || "permission denied") + "). Use 'Share via Quick Share / Easy Share' above.", "warning");
+                }
+            }
+        });
+    }
+});
+</script>

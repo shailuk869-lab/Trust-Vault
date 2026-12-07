@@ -27,6 +27,9 @@
             <a href="{% url 'documents:download' document.id %}" class="btn btn-success">
                 <i class="bi bi-download me-1"></i> Download
             </a>
+            <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#nearbyShareModal" data-nearby-url="{% url 'documents:download' document.id %}" data-nearby-filename="{{ document.original_filename }}" data-nearby-mime="{{ document.content_type }}">
+                <i class="bi bi-bluetooth me-1"></i> Bluetooth / Quick Share
+            </button>
         {% endif %}
         {% if is_owner %}
             <a href="{% url 'sharing:manage_document' document.id %}" class="btn btn-outline-primary">

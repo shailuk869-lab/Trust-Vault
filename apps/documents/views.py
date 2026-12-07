@@ -37,11 +37,16 @@ def _safe_audit_log(*, actor, action, request=None, document=None, metadata=None
 @login_required
 def my_documents_view(request):
     """List paginated active documents owned by the authenticated user (FR-04)."""
-    qs = Document.objects.filter(
-        owner=request.user,
-        status=Document.Status.ACTIVE,
-        deleted_at__isnull=True,
-    ).order_by("-created_at")
+    qs = (
+        Document.objects.filter(
+            owner=request.user,
+            status=Document.Status.ACTIVE,
+            deleted_at__isnull=True,
+        )
+        .select_related("owner")
+        .prefetch_related("permissions__user")
+        .order_by("-created_at")
+    )
 
     paginator = Paginator(qs, 10)
     page_obj = paginator.get_page(request.GET.get("page"))

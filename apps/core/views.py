@@ -1,5 +1,5 @@
 """
-Core dashboard and health-check views (PRD Section 9).
+Core dashboard, health-check, and CSRF failure views (PRD Section 9).
 """
 
 from django.contrib.auth.decorators import login_required
@@ -16,11 +16,15 @@ from apps.sharing.models import DocumentPermission
 @login_required
 def home_or_dashboard(request):
     """Render the authenticated user's TrustVault security dashboard."""
-    owned_qs = Document.objects.filter(
-        owner=request.user,
-        status=Document.Status.ACTIVE,
-        deleted_at__isnull=True,
-    ).order_by("-created_at")
+    owned_qs = (
+        Document.objects.filter(
+            owner=request.user,
+            status=Document.Status.ACTIVE,
+            deleted_at__isnull=True,
+        )
+        .prefetch_related("permissions__user")
+        .order_by("-created_at")
+    )
 
     shared_with_me_qs = (
         DocumentPermission.objects.filter(
@@ -48,6 +52,11 @@ def home_or_dashboard(request):
 
     chain_status = verify_audit_chain(check_anchor=False)
 
+    # Documents the signed-in user is authorized to send via Nearby / Bluetooth Quick Share
+    nearby_share_docs = list(owned_qs[:15])
+    for share in shared_with_me_qs.filter(permission=DocumentPermission.PermissionLevel.DOWNLOAD)[:10]:
+        nearby_share_docs.append(share.document)
+
     return render(
         request,
         "core/dashboard.html",
@@ -59,6 +68,7 @@ def home_or_dashboard(request):
             "recent_shared": shared_with_me_qs[:5],
             "recent_audit": recent_audit,
             "chain_status": chain_status,
+            "nearby_share_docs": nearby_share_docs,
         },
     )
 
