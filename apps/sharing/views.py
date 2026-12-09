@@ -49,7 +49,7 @@ def shared_with_me_view(request):
 
 @login_required
 def manage_permissions_overview_view(request):
-    """Overview of all documents owned by the user and their active share counts."""
+    """Overview of owned documents and their active shares (supports ?filter=shared)."""
     docs = (
         Document.objects.filter(
             owner=request.user,
@@ -59,9 +59,17 @@ def manage_permissions_overview_view(request):
         .prefetch_related("permissions__user")
         .order_by("-created_at")
     )
+    filter_mode = request.GET.get("filter", "").strip().lower()
+    if filter_mode == "shared":
+        docs = docs.filter(permissions__isnull=False).distinct()
+
     paginator = Paginator(docs, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
-    return render(request, "sharing/overview.html", {"page_obj": page_obj})
+    return render(
+        request,
+        "sharing/overview.html",
+        {"page_obj": page_obj, "filter_mode": filter_mode},
+    )
 
 
 @login_required

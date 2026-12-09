@@ -46,7 +46,15 @@ class FrontendPagesTests(TestCase):
             self.assertEqual(resp.status_code, 200, f"Failed route: {route}")
 
         dash = self.client.get(reverse("core:dashboard"))
-        for expected_text in ["Send", "Receive", "History", "Bluetooth Quick Share"]:
+        for expected_text in [
+            "Send",
+            "Receive",
+            "History",
+            "Bluetooth Quick Share",
+            "vaultOverviewChart",
+            "auditIntegrityChart",
+            "sendShareModal",
+        ]:
             self.assertContains(dash, expected_text)
 
     def test_public_auth_pages_render_200(self):

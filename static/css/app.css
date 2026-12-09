@@ -581,3 +581,97 @@ code {
     backdrop-filter: blur(8px);
     border-top: 1px solid var(--tv-border);
 }
+
+/* Custom Theme Variants & Layout Modes */
+[data-tv-theme="indigo-dark"] {
+    --tv-bg: #070b1a;
+    --tv-surface: #0f162e;
+    --tv-surface-elevated: #172042;
+    --tv-primary: #6366f1;
+    --tv-primary-hover: #4f46e5;
+    --tv-accent: #818cf8;
+    --tv-border: rgba(129, 140, 248, 0.24);
+}
+
+[data-tv-theme="emerald-dark"] {
+    --tv-bg: #061311;
+    --tv-surface: #0c1f1c;
+    --tv-surface-elevated: #122c28;
+    --tv-primary: #10b981;
+    --tv-primary-hover: #059669;
+    --tv-accent: #34d399;
+    --tv-border: rgba(52, 211, 153, 0.22);
+}
+
+[data-tv-theme="clean-light"] {
+    --tv-bg: #f3f5fb;
+    --tv-surface: #ffffff;
+    --tv-surface-elevated: #f8f9fc;
+    --tv-text: #0f172a;
+    --tv-muted: #64748b;
+    --tv-primary: #7c3aed;
+    --tv-primary-hover: #6d28d9;
+    --tv-accent: #7c3aed;
+    --tv-border: #e2e8f0;
+    --bs-body-bg: #f3f5fb;
+    --bs-body-color: #0f172a;
+    --bs-card-bg: #ffffff;
+}
+
+[data-tv-theme="clean-light"] .tv-topbar,
+[data-tv-theme="clean-light"] .tv-footer {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+}
+
+[data-tv-theme="clean-light"] .tv-topbar .text-white,
+[data-tv-theme="clean-light"] .tv-sidebar-toggle-btn {
+    color: #1e1b4b !important;
+}
+
+[data-tv-theme="clean-light"] .tv-btn-purple-soft {
+    background-color: #f3e8ff;
+    color: #5b21b6;
+    border-color: #d8b4fe;
+}
+
+[data-tv-theme="clean-light"] .tv-quick-panel {
+    background: #ffffff;
+}
+
+[data-tv-theme="clean-light"] .form-control,
+[data-tv-theme="clean-light"] .form-select {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+
+.tv-theme-choice.active,
+.tv-layout-choice.active {
+    background-color: var(--tv-primary) !important;
+    border-color: var(--tv-accent) !important;
+    color: #ffffff !important;
+}
+
+.tv-theme-choice.active .text-muted,
+.tv-layout-choice.active .text-muted {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Custom Layout Modes */
+[data-tv-layout="analytics-first"] .tv-section-charts {
+    order: -2;
+}
+
+[data-tv-layout="analytics-first"] .tv-section-stats {
+    order: -1;
+}
+
+[data-tv-layout="compact"] .card-body,
+[data-tv-layout="compact"] .list-group-item {
+    padding: 0.75rem 1rem !important;
+}
+
+[data-tv-layout="compact"] .tv-quick-panel {
+    padding: 1rem !important;
+}

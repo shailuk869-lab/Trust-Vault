@@ -1,0 +1,62 @@
+<!-- Custom Theme & Layout Switcher Modal -->
+<div class="modal fade" id="themeLayoutModal" tabindex="-1" aria-labelledby="themeLayoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tv-modal-surface">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold mb-0" id="themeLayoutModalLabel">
+                    <i class="bi bi-sliders text-primary me-2"></i>Customize Theme &amp; Layout
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-uppercase text-muted">Color Theme</label>
+                    <div class="row g-2" id="tvThemeOptions">
+                        <div class="col-6">
+                            <button type="button" class="btn tv-btn-purple-soft w-100 text-start tv-theme-choice" data-tv-theme="purple-dark">
+                                <i class="bi bi-moon-stars-fill me-1"></i> Midnight Purple
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn tv-btn-purple-soft w-100 text-start tv-theme-choice" data-tv-theme="indigo-dark">
+                                <i class="bi bi-stars me-1"></i> Royal Indigo
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn tv-btn-purple-soft w-100 text-start tv-theme-choice" data-tv-theme="emerald-dark">
+                                <i class="bi bi-shield-shaded me-1"></i> Emerald Dark
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button type="button" class="btn tv-btn-purple-soft w-100 text-start tv-theme-choice" data-tv-theme="clean-light">
+                                <i class="bi bi-sun-fill me-1"></i> Clean Light
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="form-label small fw-bold text-uppercase text-muted">Dashboard Layout</label>
+                    <div class="d-grid gap-2" id="tvLayoutOptions">
+                        <button type="button" class="btn tv-btn-purple-soft text-start tv-layout-choice" data-tv-layout="standard">
+                            <strong>Standard Layout</strong>
+                            <div class="small text-muted">Quick actions, summary cards, charts, and lists</div>
+                        </button>
+                        <button type="button" class="btn tv-btn-purple-soft text-start tv-layout-choice" data-tv-layout="analytics-first">
+                            <strong>Analytics First</strong>
+                            <div class="small text-muted">Moves graphical charts to the top of the Dashboard</div>
+                        </button>
+                        <button type="button" class="btn tv-btn-purple-soft text-start tv-layout-choice" data-tv-layout="compact">
+                            <strong>Compact Density</strong>
+                            <div class="small text-muted">Tighter spacing for viewing more documents at once</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between small text-muted">
+                <span>Saved automatically in your browser</span>
+                <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal">Done</button>
+            </div>
+        </div>
+    </div>
+</div>

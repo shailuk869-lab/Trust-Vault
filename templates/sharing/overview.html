@@ -3,12 +3,27 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Manage Permissions</h1>
-        <p class="text-muted small mb-0">Select any document you own to grant, modify, or immediately revoke recipient access.</p>
+        <h1 class="h3 fw-bold mb-1">
+            {% if filter_mode == 'shared' %}Shared Documents{% else %}Manage Permissions{% endif %}
+        </h1>
+        <p class="text-muted small mb-0">
+            {% if filter_mode == 'shared' %}
+                Showing only documents you have actively shared with recipients.
+            {% else %}
+                Select any document you own to grant, modify, or immediately revoke recipient access.
+            {% endif %}
+        </p>
     </div>
-    <a href="{% url 'documents:my_documents' %}" class="btn tv-btn-purple-soft btn-sm">
-        <i class="bi bi-folder-fill me-1"></i> My Documents
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        {% if filter_mode == 'shared' %}
+            <a href="{% url 'sharing:overview' %}" class="btn tv-btn-purple-soft btn-sm">Show All Documents</a>
+        {% else %}
+            <a href="{% url 'sharing:overview' %}?filter=shared" class="btn tv-btn-purple-soft btn-sm">Shared Only</a>
+        {% endif %}
+        <a href="{% url 'documents:my_documents' %}" class="btn tv-btn-purple-soft btn-sm">
+            <i class="bi bi-folder-fill me-1"></i> My Documents
+        </a>
+    </div>
 </div>
 
 <div class="card shadow-sm border-0">
@@ -57,8 +72,18 @@
             </div>
         {% else %}
             <div class="text-center py-5 px-3">
-                <p class="text-muted mb-3">You haven't uploaded any documents yet.</p>
-                <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm">Upload Document</a>
+                <p class="text-muted mb-3">
+                    {% if filter_mode == 'shared' %}
+                        You haven't shared any documents yet.
+                    {% else %}
+                        You haven't uploaded any documents yet.
+                    {% endif %}
+                </p>
+                {% if filter_mode == 'shared' %}
+                    <a href="{% url 'sharing:overview' %}" class="btn btn-primary btn-sm">Select a Document to Share</a>
+                {% else %}
+                    <a href="{% url 'documents:upload' %}" class="btn btn-primary btn-sm">Upload Document</a>
+                {% endif %}
             </div>
         {% endif %}
     </div>

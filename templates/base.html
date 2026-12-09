@@ -114,6 +114,10 @@
                 </span>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm tv-btn-purple-soft d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#themeLayoutModal" title="Customize theme and layout">
+                    <i class="bi bi-sliders"></i>
+                    <span class="d-none d-sm-inline">Layout &amp; Theme</span>
+                </button>
                 <span class="badge tv-badge-neutral small">
                     <i class="bi bi-shield-check me-1"></i> Protected Session
                 </span>
@@ -164,46 +168,86 @@
 {% if request.user.is_authenticated %}
 </div>
 {% include "partials/nearby_share_modal.html" %}
+{% include "partials/theme_layout_modal.html" %}
 {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const shell = document.getElementById("tvAppShell");
-        const sidebar = document.getElementById("tvSidebar");
-        const toggleBtn = document.getElementById("tvSidebarToggle");
-        const closeBtn = document.getElementById("tvSidebarCloseBtn");
-        const backdrop = document.getElementById("tvSidebarBackdrop");
-        if (!shell || !sidebar || !toggleBtn) return;
+    (function () {
+        const THEME_KEY = "trustvault.theme";
+        const LAYOUT_KEY = "trustvault.layout";
 
-        function setSidebarOpen(isOpen) {
-            shell.classList.toggle("tv-sidebar-open", isOpen);
-            sidebar.setAttribute("aria-hidden", isOpen ? "false" : "true");
-            toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-        }
+        function applyPreferences() {
+            const theme = localStorage.getItem(THEME_KEY) || "purple-dark";
+            const layout = localStorage.getItem(LAYOUT_KEY) || "standard";
+            const htmlEl = document.documentElement;
+            htmlEl.setAttribute("data-tv-theme", theme);
+            htmlEl.setAttribute("data-tv-layout", layout);
+            htmlEl.setAttribute("data-bs-theme", theme === "clean-light" ? "light" : "dark");
 
-        toggleBtn.addEventListener("click", function () {
-            setSidebarOpen(!shell.classList.contains("tv-sidebar-open"));
-        });
-
-        if (closeBtn) {
-            closeBtn.addEventListener("click", function () {
-                setSidebarOpen(false);
+            document.querySelectorAll(".tv-theme-choice").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-tv-theme") === theme);
+            });
+            document.querySelectorAll(".tv-layout-choice").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-tv-layout") === layout);
             });
         }
 
-        if (backdrop) {
-            backdrop.addEventListener("click", function () {
-                setSidebarOpen(false);
-            });
-        }
+        applyPreferences();
 
-        document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape" && shell.classList.contains("tv-sidebar-open")) {
-                setSidebarOpen(false);
+        document.addEventListener("DOMContentLoaded", function () {
+            applyPreferences();
+
+            document.querySelectorAll(".tv-theme-choice").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    localStorage.setItem(THEME_KEY, this.getAttribute("data-tv-theme"));
+                    applyPreferences();
+                });
+            });
+
+            document.querySelectorAll(".tv-layout-choice").forEach(btn => {
+                btn.addEventListener("click", function () {
+                    localStorage.setItem(LAYOUT_KEY, this.getAttribute("data-tv-layout"));
+                    applyPreferences();
+                });
+            });
+
+            const shell = document.getElementById("tvAppShell");
+            const sidebar = document.getElementById("tvSidebar");
+            const toggleBtn = document.getElementById("tvSidebarToggle");
+            const closeBtn = document.getElementById("tvSidebarCloseBtn");
+            const backdrop = document.getElementById("tvSidebarBackdrop");
+            if (!shell || !sidebar || !toggleBtn) return;
+
+            function setSidebarOpen(isOpen) {
+                shell.classList.toggle("tv-sidebar-open", isOpen);
+                sidebar.setAttribute("aria-hidden", isOpen ? "false" : "true");
+                toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
             }
+
+            toggleBtn.addEventListener("click", function () {
+                setSidebarOpen(!shell.classList.contains("tv-sidebar-open"));
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", function () {
+                    setSidebarOpen(false);
+                });
+            }
+
+            if (backdrop) {
+                backdrop.addEventListener("click", function () {
+                    setSidebarOpen(false);
+                });
+            }
+
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && shell.classList.contains("tv-sidebar-open")) {
+                    setSidebarOpen(false);
+                }
+            });
         });
-    });
+    })();
     </script>
     {% block extra_js %}{% endblock %}
 </body>

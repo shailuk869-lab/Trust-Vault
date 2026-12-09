@@ -36,11 +36,16 @@ def home_or_dashboard(request):
         .order_by("-created_at")
     )
 
-    outgoing_shares_count = DocumentPermission.objects.filter(
-        document__owner=request.user,
-        document__status=Document.Status.ACTIVE,
-        document__deleted_at__isnull=True,
-    ).count()
+    outgoing_shares_qs = (
+        DocumentPermission.objects.filter(
+            document__owner=request.user,
+            document__status=Document.Status.ACTIVE,
+            document__deleted_at__isnull=True,
+        )
+        .select_related("document", "user")
+        .order_by("-created_at")
+    )
+    outgoing_shares_count = outgoing_shares_qs.count()
 
     recent_audit = (
         AuditLog.objects.filter(
@@ -64,6 +69,8 @@ def home_or_dashboard(request):
             "owned_count": owned_qs.count(),
             "shared_with_me_count": shared_with_me_qs.count(),
             "outgoing_shares_count": outgoing_shares_count,
+            "active_outgoing_shares": outgoing_shares_qs[:20],
+            "owned_docs_for_share": owned_qs[:25],
             "recent_owned": owned_qs[:5],
             "recent_shared": shared_with_me_qs[:5],
             "recent_audit": recent_audit,
