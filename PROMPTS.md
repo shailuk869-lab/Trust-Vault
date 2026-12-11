@@ -1,54 +1,106 @@
-# Engineering Prompts, Error Resolutions & Architecture Log (`PROMPTS.md`)
+# TrustVault -- AI Prompts Documentation
+This document records the AI prompts used during the development of
+TrustVault, including the purpose of each prompt, the expected AI
+output, improvements needed, and the actions taken during development.
 
-This document records the chronological engineering prompts, dates, architectural decisions, and production errors resolved while building **TrustVault**.
-
+## Prompt 1 -- TrustVault Requirements
+Date: 2026-12-04
+Prompt Asked:
+Help me understand and define the requirements for my project,
+TrustVault -- Secure Document Sharing System. Explain the problem statement, main objectives, target users, and essential functional and non-functional requirements. Include secure user authentication, private document storage, document management, permission-based sharing, access revocation, and audit logging. Organize the requirements clearly so I can use them as the foundation for development.
+What AI Produced:
+AI helped break down the project problem statement and identify the main application features, user needs, security requirements, and developmentscope.
+What Was Wrong or Needed Improvement:
+The initial requirements needed to be translated into a practical development plan and aligned with the selected technology stack.
+What I Did Instead:
+I used the requirements as the project foundation and focused the application on secure document storage, controlled sharing, protected access, and tracking document-related activities.
+Commit Link: To be added after the corresponding GitHub commit.
+---
+## Prompt 2 -- Generate Code Based on the Technology Stack
+Date: 2026-12-04
+Prompt Asked:
+Generate the TrustVault application code based on the following
+technology stack:
+Backend: Python and Django
+Frontend: HTML, CSS, Bootstrap, and JavaScript
+Database: PostgreSQL
+Authentication: Django authentication system
+Architecture: Django project with separate apps/modules for the main features Provide the implementation step by step. Generate the required project structure, Django models, views, URLs, forms, templates, database configuration, and supporting code. Explain where each file should be created and provide commands to install dependencies and run the application locally. Keep the code beginner-friendly and make sure the components work together.
+What AI Produced:
+AI generated implementation guidance and code examples for the Django application, including backend components, frontend templates, and database integration.
+What Was Wrong or Needed Improvement:
+Generated code and configuration needed to be checked against the actual project structure, installed package versions, and PostgreSQL settings.Some parts required integration and debugging before they could run together.
+What I Did Instead:
+I followed the implementation in stages, placed code in the appropriate Django files, configured the environment, and tested the application locally while correcting errors.
+Commit Link: To be added after the corresponding GitHub commit.
+---
+Prompt 3 -- TrustVault Application Architecture
+Date: 2026-12-04
+Prompt Asked:
+Design the application architecture for TrustVault -- Secure Document
+Sharing System using Django, Bootstrap, and PostgreSQL. Explain the overall system architecture and the responsibilities of each layer:
+presentation layer, application/backend layer, authentication and authorization, document storage and management, sharing and access-control logic, audit logging, and database layer. Show how the components interact when a user uploads a document, shares it with another user, accesses a shared document, or revokes access. Recommend a clear Django project and app structure that is suitable for a beginner to implement.
+What AI Produced:
+AI provided an architectural outline describing the frontend, Django
+backend, database, authentication, document handling, sharing workflow,
+and audit-related components.
+What Was Wrong or Needed Improvement:
+The architecture needed to be mapped to the actual Django project
+folders and implemented in a manageable order. Security and permission
+checks also needed to be considered across the relevant workflows.
+What I Did Instead:
+I used the architecture as a guide for organizing the project and implementing the features in separate development phases.
+Commit Link: To be added after the corresponding GitHub commit.
+---
+## Prompt 4 -- PostgreSQL Database Creation and Configuration
+Date: 2026-12-04 to 2026-12-05
+Prompt Asked:
+Guide me step by step to create and configure a PostgreSQL database for my TrustVault Django project on Windows using the VS Code terminal.Explain how to check that PostgreSQL is installed and running, open the PostgreSQL command-line tool, create a database and database user, grant the required privileges, and connect Django to the database. Show the required Django database settings and explain how to run migrations and verify that the connection works. Do not expose database passwords or other secrets in source control.
+What AI Produced:
+AI provided PostgreSQL setup commands and guidance for creating a database and user, configuring Django's database connection, and running migrations.
+What Was Wrong or Needed Improvement:
+The commands and database settings had to match the PostgreSQL installation and credentials available in the local Windows environment.
+The connection also needed to be verified from Django.
+What I Did Instead:
+I executed the PostgreSQL commands in the VS Code terminal, configured the database connection in the Django settings, and checked that the TrustVault application could connect to the database.
+Commit Link: To be added after the corresponding GitHub commit.
 ---
 
-## 1. Chronological Engineering Prompts (With Dates)
+## Prompt 5 -- Development Phases and Feature Implementation
+Date: 2026-12-05 to 2026-12-09
+Prompt Asked:
+Break down the development of TrustVault -- Secure Document Sharing System into the following implementation phases, and guide me through them in order:
+Foundation: Set up the Django project, environment,configuration, and base structure.
+Accounts: Implement user registration, login, logout, and authentication.
+Documents: Implement secure document upload, storage, listing,viewing, and management.
+Sharing: Implement permission-based document sharing between users.
+Protected Access: Enforce authorization checks so only permitted users can access shared documents; support access revocation.
+Audit: Record important activities such as uploads, sharing,access, and revocation in an audit log.
+Bootstrap UI: Build a clean, responsive interface using Bootstrap and integrate the application features into the user
+interface.For every phase, provide the objective, files to create or update, code,
+terminal commands, database changes, and testing steps. Complete and verify one phase before moving to the next. Keep the implementation beginner-friendly and consistent with the Django, Bootstrap, and PostgreSQL technology stack.
+What AI Produced:
+AI organized the application work into a phased development sequence,
+helping separate the foundation, account management, document features,
+sharing, protected access, audit logging, and user interface work.
+What Was Wrong or Needed Improvement:
+The phases needed to be followed in sequence, with each feature
+integrated and tested against the existing codebase. Security checks
+needed to be applied to the actual document access and sharing
+workflows, not only to the interface.
+What I Did Instead:
+I used the phases as the development roadmap and worked through the
+application step by step, testing the functionality and resolving issues
+as they appeared.
+Commit Link: To be added after the corresponding GitHub commit.
+---
 
-### 1. `2026-12-04 11:03 IST` — PRD Analysis & Modular System Architecture
-**Prompt Summary:**
-> Inspect the local Python/PostgreSQL/Git environment, analyze the TrustVault PRD v1.0, and design a phased Django architecture featuring deny-by-default server authorization, private opaque-key file storage, strict `VIEW` vs `DOWNLOAD` enforcement, immediate revocation, and a tamper-evident audit log.
-- **Result:** Established split settings (`config/settings/base.py`, `local.py`, `prod.py`), modular Django apps (`accounts`, `documents`, `sharing`, `audit`, `core`), private storage isolation outside `STATIC_ROOT`, and the 9-phase delivery plan.
+Responsible AI Usage: 
+AI was used as a development assistant to explain requirements, suggest architecture, generate code, and troubleshoot configuration issues.Generated code was reviewed, adapted to the project structure, and tested during implementation. AI-generated output was not treated as automatically correct. Security-sensitive features, database operations,and access-control behavior required particular attention and verification.
 
-### 2. `2026-12-04 11:49 IST` — Core Backend, Security Guarantees & Automated Test Suite
-**Prompt Summary:**
-> Implement all TrustVault backend modules sequentially (`accounts`, `documents`, `sharing`, `audit`), enforce centralized backend authorization (`apps/core/permissions.py`), add database-level `AuditLog` immutability triggers (`BEFORE UPDATE OR DELETE`), and write automated regression tests covering security guarantees `G1–G5` (`SEC-01` through `SEC-12`).
-- **Result:** Built all models, migrations, streaming endpoints (`/view/` and `/download/`), SHA-256 hash-chain verification (`verify_audit_chain`), and automated tests verifying access denial (`403`/`404`), immediate revocation, upload magic-byte validation, and tamper detection.
-
-### 3. `2026-12-05 21:34 – 23:04 IST` — Production Health-Check, Host Header & Audit Concurrency Fixes
-**Prompt Summary:**
-> Diagnose and resolve cloud deployment and database errors: (1) deployment stalling on `/health/` probes (`301` SSL redirect and internal `DisallowedHost`), (2) `S3PrivateStorage` compatibility with ACL-disabled buckets and path-style endpoints, and (3) PostgreSQL `READ COMMITTED` hash-chain race conditions across concurrent workers.
-- **Errors Encountered & Fixed:**
-  - `DisallowedHost` & `301` redirect during internal HTTP health probes → Added `HealthCheckMiddleware` before `SecurityMiddleware`/`CommonMiddleware` and `SECURE_REDIRECT_EXEMPT = [r"^health/$"]`.
-  - `AccessControlListNotSupported` risk on ACL-disabled S3/R2 buckets → Removed mandatory `ACL="private"` header unless explicitly configured and enabled path-style addressing for custom S3 endpoints.
-  - Concurrent `AuditLog` writes reading stale `previous_hash` under PostgreSQL `READ COMMITTED` → Added PostgreSQL transaction-level advisory lock (`pg_advisory_xact_lock`) inside `record_audit_event`.
-
-### 4. `2026-12-06 10:10 – 11:31 IST` — Serverless Deployment, Supabase Storage & Schema Auto-Migration
-**Prompt Summary:**
-> Configure TrustVault for serverless production hosting with external Supabase PostgreSQL and private object storage (`SupabaseRestPrivateStorage`), resolve cold-start `UndefinedTable: relation "auth_user" does not exist` HTTP 500 errors, and configure WhiteNoise static asset finders.
-- **Errors Encountered & Fixed:**
-  - `ProgrammingError: relation "auth_user" does not exist` on first serverless boot (`MigrationRecorder.Migration.objects.values_list(...)` raised before `migrate` ran) → Updated `config/wsgi.py` to check `MigrationRecorder(connection).has_table()` under `pg_advisory_lock` and run `call_command("migrate")` once on cold start.
-  - Read-only serverless filesystem blocking `LocalPrivateStorage` → Added `SupabaseRestPrivateStorage` (`public: False` private bucket) streaming bytes exclusively through Django.
-
-### 5. `2026-12-06 18:07 IST` — Login Back-Button CSRF `403` Resolution & Navigation Shell
-**Prompt Summary:**
-> Fix `"Forbidden (403) CSRF verification failed"` when navigating back to `/accounts/login/` after authentication, add a styled `CSRF_FAILURE_VIEW`, and refactor the navigation layout into a responsive left slide-over sidebar.
-- **Errors Encountered & Fixed:**
-  - Browser Back button served a cached login page holding a pre-login CSRF token after Django rotated session/CSRF tokens on login → Added `@never_cache` on `login_view`/`register_view`, `pageshow` bfcache reload handling, and `templates/403_csrf.html`.
-
-### 6. `2026-12-07 18:53 IST` — UI Accessibility, Autocomplete Overlap & Bluetooth Quick Share
-**Prompt Summary:**
-> Resolve UI rendering and layout issues across templates: fix the missing My Documents icon (`bi-folder2-lock` missing in Bootstrap Icons 1.11.3), fix transparent recipient autocomplete suggestions overlapping form labels in Manage Access, widen the Audit History action filter dropdown, prevent sidebar toggle from compressing dashboard grids, and integrate OS Web Share / Bluetooth Quick Share strictly for `OWNER`/`DOWNLOAD` documents.
-- **Errors Encountered & Fixed:**
-  - Missing folder icon due to invalid `bi-folder2-lock` class → Replaced with `bi-folder-fill`.
-  - Transparent `#recipientSuggestions` dropdown merging with `Permission Level` below → Wrapped input + menu cleanly and applied opaque `.tv-suggestions-menu` styling.
-  - Main dashboard compressing on sidebar toggle → Converted sidebar into a fixed `translateX` slide-over drawer.
-
-### 7. `2026-12-09 14:39 IST` — Dashboard Analytics Charts, Scoped Sharing Controls & Custom Layout/Theme Switcher
-**Prompt Summary:**
-> Scope the Dashboard **Send** control to display actively shared documents and launch sharing, link **Receive** directly to `Shared With Me`, add Chart.js visualizations for **My Documents**, **Shared With Me**, **Active Grants**, and **Audit Integrity**, and add a live Theme & Layout customizer (`Standard`, `Analytics First`, `Compact Density`).
-- **Result:** Implemented `#sendShareModal` + `/sharing/?filter=shared`, integrated Chart.js bar and doughnut charts on the Dashboard, added `templates/partials/theme_layout_modal.html`, and verified all **28 automated tests** pass.
+GitHub Commit References:
+Add the relevant GitHub commit URL to the Commit Link field in each
+prompt section after committing that part of the project.
 
 ---
 
